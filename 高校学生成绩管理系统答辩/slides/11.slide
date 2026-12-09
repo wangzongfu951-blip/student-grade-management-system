@@ -1,0 +1,56 @@
+const aiSteps = [
+  { no: '01', title: '先写清业务边界', note: '角色、状态、异常与不可逆动作' },
+  { no: '02', title: '再让 AI 动手', note: '生成原型、页面与重复代码' },
+  { no: '03', title: '用契约收回输出', note: 'OpenAPI、表约束、数据不变量' },
+  { no: '04', title: '用真实环境验收', note: 'MySQL、Cucumber、关键路径' }
+];
+
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ width: '100%', height: 600 }}>
+    <Box style={{ height: 76, gap: 8 }}>
+      <Text style={{ fontSize: 14, color: '#5A7CB7', fontWeight: 700, letterSpacing: 1 }}>10 · AI 协作与验证</Text>
+      <Text style={{ fontSize: 34, color: '#253649', fontWeight: 800, lineHeight: 1.2 }}>AI 负责提速，契约和测试负责兜底</Text>
+    </Box>
+    <Box style={{ height: 460, marginTop: 20, flexDirection: 'row', gap: 28 }}>
+      <Box style={{ width: 420, height: 440, background: '#141E28', padding: 30 }}>
+        <Text style={{ fontSize: 64, color: '#74C9D8', fontWeight: 800, lineHeight: 1 }}>AI</Text>
+        <Text style={{ fontSize: 25, color: '#FFFFFF', fontWeight: 700, lineHeight: 1.5, marginTop: 12 }}>它擅长把重复劳动做快，<br />但不替我们定义对错。</Text>
+        <Box style={{ height: 1, background: '#425C86', margin: '22px 0' }} />
+        <Box style={{ gap: 12 }}>
+          {aiSteps.map((item) => (
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Text style={{ fontSize: 13, color: '#8FB0D6', fontWeight: 700 }}>{item.no}</Text>
+              <Text style={{ fontSize: 16, color: '#FFFFFF', fontWeight: 600 }}>{item.title}</Text>
+              <Text style={{ fontSize: 13, color: '#C9D7E4', marginLeft: 'auto' }}>{item.note}</Text>
+            </Box>
+          ))}
+        </Box>
+      </Box>
+      <Box style={{ width: 684, height: 440, justifyContent: 'space-between' }}>
+        <Box>
+          <Text style={{ fontSize: 14, color: '#87909B' }}>这次实际怎么用</Text>
+          <Text style={{ fontSize: 24, color: '#253649', fontWeight: 700, lineHeight: 1.5, marginTop: 8 }}>原型阶段让 AI 先出可讨论的页面，<br />再把每个状态和异常拉回需求与数据库校验。</Text>
+        </Box>
+        <Box style={{ gap: 12 }}>
+          <Box style={{ height: 82, padding: '14px 20px', background: '#F4F8FB', borderLeft: '4px solid #2E4A70' }}>
+            <Text style={{ fontSize: 19, color: '#253649', fontWeight: 700 }}>75 个验收场景</Text>
+            <Text style={{ fontSize: 15, color: '#5A6B7D', marginTop: 4 }}>覆盖正常流程、权限、边界与异常，不只测“能提交”。</Text>
+          </Box>
+          <Box style={{ height: 82, padding: '14px 20px', background: '#F4F8FB', borderLeft: '4px solid #5A7CB7' }}>
+            <Text style={{ fontSize: 19, color: '#253649', fontWeight: 700 }}>12 条关键场景先跑</Text>
+            <Text style={{ fontSize: 15, color: '#5A6B7D', marginTop: 4 }}>先守住登录、录入、确认、越权与查询主线。</Text>
+          </Box>
+          <Box style={{ height: 82, padding: '14px 20px', background: '#E8F4F7', borderLeft: '4px solid #74C9D8' }}>
+            <Text style={{ fontSize: 19, color: '#253649', fontWeight: 700 }}>真实 MySQL 集成测试</Text>
+            <Text style={{ fontSize: 15, color: '#5A6B7D', marginTop: 4 }}>不 mock service 层，事务、约束与查询一起验。</Text>
+          </Box>
+        </Box>
+        <Text style={{ fontSize: 14, color: '#2E4A70', fontWeight: 700 }}>AI 提效不等于跳过验收；能跑通、能解释，才算交付。</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 20, marginTop: 20, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>来源：README 工程说明、验收说明与工程基线；未执行项以交付记录为准</Text>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>11 / 12</Text>
+    </Box>
+  </Box>
+</Slide>

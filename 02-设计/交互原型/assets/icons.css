@@ -1,0 +1,43 @@
+/* 从 Phosphor Regular 字库提取原型使用的图标，Inter 用于数字和拉丁字母。 */
+@font-face { font-family: Phosphor; src: url("Phosphor.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: Inter; src: url("Inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+.icon { display: inline-flex; align-items: center; justify-content: center; flex: none; font-family: Phosphor, sans-serif; font-style: normal; font-weight: 400; line-height: 1; }
+.i-arrow-clockwise::before { content: "\e036"; }
+.i-arrow-left::before { content: "\e058"; }
+.i-arrow-right::before { content: "\e06c"; }
+.i-arrow-up-right::before { content: "\e092"; }
+.i-book-open::before { content: "\e0e6"; }
+.i-books::before { content: "\e758"; }
+.i-caret-right::before { content: "\e13a"; }
+.i-chalkboard-teacher::before { content: "\e600"; }
+.i-chart-bar::before { content: "\e150"; }
+.i-chart-pie-slice::before { content: "\e15a"; }
+.i-check-circle::before { content: "\e184"; }
+.i-clock::before { content: "\e19a"; }
+.i-code::before { content: "\e1bc"; }
+.i-empty::before { content: "\edbc"; }
+.i-eye::before { content: "\e220"; }
+.i-eye-slash::before { content: "\e224"; }
+.i-floppy-disk::before { content: "\e248"; }
+.i-folders::before { content: "\e260"; }
+.i-graduation-cap::before { content: "\e62c"; }
+.i-info::before { content: "\e2ce"; }
+.i-list::before { content: "\e2f0"; }
+.i-list-checks::before { content: "\eadc"; }
+.i-lock-key::before { content: "\e2fe"; }
+.i-magnifying-glass::before { content: "\e30c"; }
+.i-note-pencil::before { content: "\e34c"; }
+.i-notebook::before { content: "\e34e"; }
+.i-password::before { content: "\e752"; }
+.i-pencil-simple::before { content: "\e3b4"; }
+.i-plus::before { content: "\e3d4"; }
+.i-sidebar::before { content: "\eab6"; }
+.i-sign-out::before { content: "\e42a"; }
+.i-squares-four::before { content: "\e464"; }
+.i-student::before { content: "\e73e"; }
+.i-tray::before { content: "\e4aa"; }
+.i-user-plus::before { content: "\e4d0"; }
+.i-users::before { content: "\e4d6"; }
+.i-users-three::before { content: "\e68e"; }
+.i-warning-circle::before { content: "\e4e2"; }
+.i-x::before { content: "\e4f6"; }

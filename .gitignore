@@ -1,0 +1,37 @@
+# 环境与密钥
+.env
+.env.local
+
+# 构建产物
+target/
+node_modules/
+dist/
+build/
+*.jar
+*.war
+
+# 课程内部材料（评分细则仅供本地使用，不对外公开）
+课程项目评分标准与评分锚点/
+
+# 工具与本地缓存（含个人笔记、浏览器快照、运行日志）
+.workbuddy/
+.cache/
+.local/
+.playwright-cli/
+.slidep/
+.genie/
+
+# 日志
+*.log
+logs/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# 系统临时
+*.tmp
+*.swp

@@ -1,0 +1,47 @@
+const stack = [
+  { label: '前端', value: 'Vue 3 + Vite', note: 'Element Plus · Pinia' },
+  { label: '后端', value: 'Java 17 + Spring Boot', note: '6 个模块 · 单进程部署' },
+  { label: '数据', value: 'MySQL 8 + Flyway', note: 'BCrypt 会话认证' }
+];
+
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ width: '100%', height: 600 }}>
+    <Box style={{ height: 80 }}>
+      <Text style={{ fontSize: 14, color: '#5A7CB7', fontWeight: 700, letterSpacing: 1 }}>08 · 技术架构与难点</Text>
+      <Text style={{ fontSize: 32, color: '#253649', fontWeight: 800, lineHeight: 1.2, marginTop: 8 }}>用状态机、乐观锁和快照，守住成绩数据一致性</Text>
+    </Box>
+    <Box style={{ height: 92, marginTop: 16, flexDirection: 'row', gap: 14 }}>
+      {stack.map((item) => (
+        <Box style={{ flex: 1, padding: '14px 18px', background: '#141E28', borderRadius: 3 }}>
+          <Text style={{ fontSize: 13, color: '#8FB0D6' }}>{item.label}</Text>
+          <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 700, marginTop: 4 }}>{item.value}</Text>
+          <Text style={{ fontSize: 13, color: '#C9D7E4', marginTop: 4 }}>{item.note}</Text>
+        </Box>
+      ))}
+    </Box>
+    <Box style={{ height: 310, marginTop: 22, flexDirection: 'row', gap: 18 }}>
+      <Box style={{ width: 374, height: 310, padding: 24, background: '#F4F8FB', borderTop: '4px solid #2E4A70' }}>
+        <Text style={{ fontSize: 13, color: '#87909B' }}>难点一</Text>
+        <Text style={{ fontSize: 24, color: '#253649', fontWeight: 800, marginTop: 10 }}>状态不能散</Text>
+        <Text style={{ fontSize: 16, color: '#5A6B7D', lineHeight: 1.65, marginTop: 12 }}>状态和版本号都挂在成绩册上，一课一班一册；确认、通知与成绩写入同一事务。</Text>
+        <Text style={{ fontSize: 14, color: '#2E4A70', marginTop: 18 }}>避免串册与半公布</Text>
+      </Box>
+      <Box style={{ width: 374, height: 310, padding: 24, background: '#E8F4F7', borderTop: '4px solid #5A7CB7' }}>
+        <Text style={{ fontSize: 13, color: '#87909B' }}>难点二</Text>
+        <Text style={{ fontSize: 24, color: '#253649', fontWeight: 800, marginTop: 10 }}>并发不能猜</Text>
+        <Text style={{ fontSize: 16, color: '#5A6B7D', lineHeight: 1.65, marginTop: 12 }}>保存时先锁成绩册、判断状态与版本，再批量写成绩；版本不一致返回冲突。</Text>
+        <Text style={{ fontSize: 14, color: '#2E4A70', marginTop: 18 }}>避免后写覆盖先写</Text>
+      </Box>
+      <Box style={{ width: 374, height: 310, padding: 24, background: '#141E28', borderTop: '4px solid #74C9D8' }}>
+        <Text style={{ fontSize: 13, color: '#8FB0D6' }}>难点三</Text>
+        <Text style={{ fontSize: 24, color: '#FFFFFF', fontWeight: 800, marginTop: 10 }}>历史不能追着改</Text>
+        <Text style={{ fontSize: 16, color: '#D7DEE5', lineHeight: 1.65, marginTop: 12 }}>课程成员保存加入时的班级快照；学生转班只改当前班级，不回头改旧分组。</Text>
+        <Text style={{ fontSize: 14, color: '#74C9D8', marginTop: 18 }}>避免历史成绩搬家</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 20, marginTop: 24, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>来源：pom.xml、web/package.json、数据模型与工程基线</Text>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>09 / 12</Text>
+    </Box>
+  </Box>
+</Slide>

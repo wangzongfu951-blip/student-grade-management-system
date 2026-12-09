@@ -1,0 +1,60 @@
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ width: '100%', height: 600 }}>
+    <Box style={{ height: 76, gap: 8 }}>
+      <Text style={{ fontSize: 14, color: '#5A7CB7', fontWeight: 700, letterSpacing: 1 }}>01 · 项目定位</Text>
+      <Text style={{ fontSize: 34, color: '#253649', fontWeight: 800, lineHeight: 1.2 }}>把成绩录入、公布、查询和学业反馈连成一条线</Text>
+    </Box>
+    <Box style={{ height: 450, marginTop: 22, flexDirection: 'row', gap: 48 }}>
+      <Box style={{ width: 620, height: 440, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 15, color: '#87909B' }}>项目从哪里来</Text>
+        <Text style={{ fontSize: 24, color: '#253649', fontWeight: 700, lineHeight: 1.55, marginTop: 12 }}>成绩管理不是一张表，<br />而是一条有状态、有权限、有历史记录的流程。</Text>
+        <Box style={{ height: 1, background: '#E0E3E6', margin: '26px 0' }} />
+        <Box style={{ gap: 20 }}>
+          <Box style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start' }}>
+            <Text style={{ fontSize: 17, color: '#5A7CB7', fontWeight: 800 }}>01</Text>
+            <Box style={{ width: 560 }}>
+              <Text style={{ fontSize: 18, color: '#253649', fontWeight: 700 }}>录入容易混</Text>
+              <Text style={{ fontSize: 16, color: '#5A6B7D', lineHeight: 1.5, marginTop: 4 }}>未录入、真实 0 分、旧版本覆盖，看起来都只是一个数字。</Text>
+            </Box>
+          </Box>
+          <Box style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start' }}>
+            <Text style={{ fontSize: 17, color: '#5A7CB7', fontWeight: 800 }}>02</Text>
+            <Box style={{ width: 560 }}>
+              <Text style={{ fontSize: 18, color: '#253649', fontWeight: 700 }}>公布不可逆</Text>
+              <Text style={{ fontSize: 16, color: '#5A6B7D', lineHeight: 1.5, marginTop: 4 }}>整班确认后只读，页面上没有“顺手解锁”的入口。</Text>
+            </Box>
+          </Box>
+          <Box style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start' }}>
+            <Text style={{ fontSize: 17, color: '#5A7CB7', fontWeight: 800 }}>03</Text>
+            <Box style={{ width: 560 }}>
+              <Text style={{ fontSize: 18, color: '#253649', fontWeight: 700 }}>历史要稳定</Text>
+              <Text style={{ fontSize: 16, color: '#5A6B7D', lineHeight: 1.5, marginTop: 4 }}>学生转班、班级改名，都不能让旧成绩跟着搬家。</Text>
+            </Box>
+          </Box>
+        </Box>
+      </Box>
+      <Box style={{ width: 492, height: 440, flexDirection: 'row', gap: 16 }}>
+        <Box style={{ width: 238, height: 440, background: '#F4F8FB', borderTop: '4px solid #2E4A70', padding: 24 }}>
+          <Text style={{ fontSize: 13, color: '#87909B', letterSpacing: 1 }}>TEACHER</Text>
+          <Text style={{ fontSize: 24, color: '#253649', fontWeight: 800, marginTop: 10 }}>教师管过程</Text>
+          <Text style={{ fontSize: 15, color: '#5A6B7D', lineHeight: 1.7, marginTop: 16 }}>维护班级、课程与成员；按班录入、暂存、校验、确认；查看分析与操作留痕。</Text>
+          <Box style={{ marginTop: 'auto', paddingTop: 24 }}>
+            <Text style={{ fontSize: 15, color: '#2E4A70', fontWeight: 700 }}>关键词：可控</Text>
+          </Box>
+        </Box>
+        <Box style={{ width: 238, height: 440, background: '#E8F4F7', borderTop: '4px solid #74C9D8', padding: 24 }}>
+          <Text style={{ fontSize: 13, color: '#87909B', letterSpacing: 1 }}>STUDENT</Text>
+          <Text style={{ fontSize: 24, color: '#253649', fontWeight: 800, marginTop: 10 }}>学生看结果</Text>
+          <Text style={{ fontSize: 15, color: '#5A6B7D', lineHeight: 1.7, marginTop: 16 }}>只查本人已加入课程与已公布成绩；查看学分、绩点、通知，提交成绩异议。</Text>
+          <Box style={{ marginTop: 'auto', paddingTop: 24 }}>
+            <Text style={{ fontSize: 15, color: '#2E4A70', fontWeight: 700 }}>关键词：可信</Text>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+    <Box style={{ height: 20, marginTop: 12, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>来源：项目 README、需求规格与系统实际界面</Text>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>02 / 12</Text>
+    </Box>
+  </Box>
+</Slide>

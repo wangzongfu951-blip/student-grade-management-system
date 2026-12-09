@@ -1,0 +1,148 @@
+- generic [ref=e2]:
+  - link "跳到主要内容" [ref=e3] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - text: 
+      - link "高校成绩管理" [ref=e6] [cursor=pointer]:
+        - /url: "#/student/dashboard"
+        - generic [ref=e8]: 
+        - generic [ref=e9]: 高校成绩管理
+  - generic [ref=e32]:
+    - complementary [ref=e33]:
+      - generic [ref=e34]: 学生空间
+      - navigation "主要导航" [ref=e35]:
+        - link "学习总览" [ref=e36] [cursor=pointer]:
+          - /url: "#/student/dashboard"
+          - generic [ref=e37]: 
+          - generic [ref=e38]: 学习总览
+        - link "我的成绩" [ref=e39] [cursor=pointer]:
+          - /url: "#/student/courses"
+          - generic [ref=e40]: 
+          - generic [ref=e41]: 我的成绩
+      - generic [ref=e42]:
+        - generic [ref=e43]: 张
+        - generic [ref=e44]:
+          - strong [ref=e45]: 张一
+          - generic [ref=e46]: 学生
+        - button "退出登录" [ref=e47] [cursor=pointer]:
+          - generic [ref=e48]: 
+    - main [ref=e49]:
+      - generic [ref=e50]:
+        - generic [ref=e51]:
+          - heading "学习总览" [level=1] [ref=e52]
+          - paragraph [ref=e53]: 张一 · 24068240101，了解成绩结构和学习重点。
+        - generic [ref=e54]:
+          - link "全部成绩" [ref=e55] [cursor=pointer]:
+            - /url: "#/student/courses"
+          - button " 导出个人成绩单" [ref=e56] [cursor=pointer]:
+            - generic [ref=e57]: 
+            - text: 导出个人成绩单
+      - generic [ref=e58]:
+        - generic [ref=e59]:
+          - term [ref=e60]: 已修课程
+          - definition [ref=e61]: 2门
+        - generic [ref=e62]:
+          - term [ref=e63]: 已公布成绩
+          - definition [ref=e64]: 1门
+        - generic [ref=e65]:
+          - term [ref=e66]: 平均成绩
+          - definition [ref=e67]: 88.0分
+        - generic [ref=e68]:
+          - term [ref=e69]: 成绩及格率
+          - definition [ref=e70]: 100%
+      - generic [ref=e71]:
+        - generic [ref=e72]:
+          - generic [ref=e73]:
+            - heading "个人学业画像" [level=2] [ref=e74]
+            - generic [ref=e75]: 数据已更新
+          - generic [ref=e77]:
+            - strong [ref=e78]: "88.0"
+            - generic [ref=e79]: 当前平均分
+          - generic [ref=e80]:
+            - progressbar [ref=e81]
+            - generic [ref=e82]: 1/1 门及格
+          - generic [ref=e83]:
+            - generic [ref=e84]: 
+            - generic [ref=e85]:
+              - strong [ref=e86]: 成绩整体稳定
+              - paragraph [ref=e87]: 当前平均 88.0 分，可重点关注《编译原理》并继续保持其他课程的学习状态。
+        - generic [ref=e88]:
+          - generic [ref=e89]:
+            - generic [ref=e90]:
+              - heading "成绩结构" [level=2] [ref=e91]
+              - paragraph [ref=e92]: 只统计已公布成绩
+            - generic [ref=e93]: 1 门
+          - img "成绩分布，共 1 份已录入成绩。60 分以下 0 人，60–69 0 人，70–79 0 人，80–89 1 人，90–100 0 人" [ref=e94]:
+            - generic [ref=e95]:
+              - generic [ref=e96]: "0"
+              - generic [ref=e98]: 60 分以下
+            - generic [ref=e99]:
+              - generic [ref=e100]: "0"
+              - generic [ref=e102]: 60–69
+            - generic [ref=e103]:
+              - generic [ref=e104]: "0"
+              - generic [ref=e106]: 70–79
+            - generic [ref=e107]:
+              - generic [ref=e108]: "1"
+              - generic [ref=e111]: 80–89
+            - generic [ref=e112]:
+              - generic [ref=e113]: "0"
+              - generic [ref=e115]: 90–100
+      - generic [ref=e116]:
+        - generic [ref=e117]:
+          - generic [ref=e118]:
+            - generic [ref=e119]:
+              - heading "课程表现" [level=2] [ref=e120]
+              - paragraph [ref=e121]: 点击课程查看成绩与公布时间
+            - generic [ref=e122]: 2 门
+          - table [ref=e124]:
+            - rowgroup [ref=e125]:
+              - row "课程 成绩 学习状态 操作" [ref=e126]:
+                - columnheader "课程" [ref=e127]
+                - columnheader "成绩" [ref=e128]
+                - columnheader "学习状态" [ref=e129]
+                - columnheader "操作" [ref=e130]
+            - rowgroup [ref=e131]:
+              - row "数据结构 CS201 · 王老师 待公布 待公布 查看 " [ref=e132]:
+                - cell "数据结构 CS201 · 王老师" [ref=e133]:
+                  - generic [ref=e134]:
+                    - strong [ref=e135]: 数据结构
+                    - generic [ref=e136]: CS201 · 王老师
+                - cell "待公布" [ref=e137]
+                - cell "待公布" [ref=e138]:
+                  - generic [ref=e139]: 待公布
+                - cell "查看 " [ref=e141]:
+                  - link "查看 " [ref=e142] [cursor=pointer]:
+                    - /url: "#/student/courses/1"
+                    - text: 查看
+                    - generic [ref=e143]: 
+              - row "编译原理 CS203 · 王老师 88 正常 查看 " [ref=e144]:
+                - cell "编译原理 CS203 · 王老师" [ref=e145]:
+                  - generic [ref=e146]:
+                    - strong [ref=e147]: 编译原理
+                    - generic [ref=e148]: CS203 · 王老师
+                - cell "88" [ref=e149]:
+                  - strong [ref=e150]: "88"
+                - cell "正常" [ref=e151]:
+                  - generic [ref=e152]: 正常
+                - cell "查看 " [ref=e154]:
+                  - link "查看 " [ref=e155] [cursor=pointer]:
+                    - /url: "#/student/courses/3"
+                    - text: 查看
+                    - generic [ref=e156]: 
+        - complementary [ref=e157]:
+          - generic [ref=e158]:
+            - generic [ref=e159]:
+              - heading "待公布课程" [level=2] [ref=e160]
+              - paragraph [ref=e161]: 成绩确认后会自动显示
+            - generic [ref=e162]: "1"
+          - list [ref=e163]:
+            - listitem [ref=e164]:
+              - generic [ref=e166]: 
+              - generic [ref=e167]:
+                - strong [ref=e168]: 数据结构
+                - generic [ref=e169]: 王老师
+          - generic [ref=e170]:
+            - generic [ref=e171]: 
+            - paragraph [ref=e172]: 个人成绩单使用 UTF-8 CSV 格式，可直接用 Excel 打开，不包含未公布成绩。

@@ -1,0 +1,26 @@
+const values = [
+  { label: '业务', value: '流程完整', note: '从建课、录入到公布与反馈' },
+  { label: '数据', value: '边界可信', note: '权限、状态、版本与历史都可解释' },
+  { label: '体验', value: '双端可用', note: '教师有总览，学生看得懂' }
+];
+
+<Slide style={{ width: 1280, height: 720, padding: 64, background: '#141E28', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ width: '100%', height: 592, justifyContent: 'center' }}>
+    <Text style={{ fontSize: 15, color: '#74C9D8', letterSpacing: 2, fontWeight: 700 }}>高校学生成绩管理系统 · 汇报答辩</Text>
+    <Text style={{ fontSize: 56, color: '#FFFFFF', fontWeight: 800, lineHeight: 1.25, marginTop: 18 }}>从能录入，到敢公布，<br />再到可追踪。</Text>
+    <Box style={{ flexDirection: 'row', gap: 28, marginTop: 44 }}>
+      {values.map((item, index) => (
+        <Box style={{ width: 360, paddingTop: 20, borderTop: index === 1 ? '2px solid #74C9D8' : '2px solid #425C86' }}>
+          <Text style={{ fontSize: 13, color: '#8FB0D6' }}>{item.label}</Text>
+          <Text style={{ fontSize: 26, color: '#FFFFFF', fontWeight: 700, marginTop: 6 }}>{item.value}</Text>
+          <Text style={{ fontSize: 15, color: '#C9D7E4', lineHeight: 1.6, marginTop: 8 }}>{item.note}</Text>
+        </Box>
+      ))}
+    </Box>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 48 }}>
+      <Text style={{ fontSize: 24, color: '#FFFFFF', fontWeight: 700 }}>Q & A</Text>
+      <Box style={{ width: 36, height: 1, background: '#425C86' }} />
+      <Text style={{ fontSize: 15, color: '#8FB0D6' }}>欢迎老师和同学提问</Text>
+    </Box>
+  </Box>
+</Slide>

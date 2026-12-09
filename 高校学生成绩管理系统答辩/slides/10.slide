@@ -1,0 +1,40 @@
+const extensions = [
+  { no: '01', name: '分项成绩', desc: '平时 30% / 考勤 10% / 期末 50% / 其他 10%，按权重折算总成绩。' },
+  { no: '02', name: '学分与绩点', desc: '未公布成绩不参与计算；不及格计入平均分与 GPA，但不获得学分。' },
+  { no: '03', name: '成绩异议', desc: '待处理、处理中、已调整、维持原成绩四种状态，处理结果进入通知。' },
+  { no: '04', name: '通知与补考', desc: '不及格确认后在同一事务内生成防重复通知，并附下一次补考时间。' },
+  { no: '05', name: '学期归档与导出', desc: '课程、成绩与统计按学期筛选；成绩单导出为 UTF-8 CSV。' }
+];
+
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ width: '100%', height: 600 }}>
+    <Box style={{ height: 76, gap: 8 }}>
+      <Text style={{ fontSize: 14, color: '#5A7CB7', fontWeight: 700, letterSpacing: 1 }}>09 · 扩展与创新</Text>
+      <Text style={{ fontSize: 34, color: '#253649', fontWeight: 800, lineHeight: 1.2 }}>从成绩记录扩展到学业反馈与异议处理</Text>
+    </Box>
+    <Box style={{ height: 460, marginTop: 20, flexDirection: 'row', gap: 26 }}>
+      <Box style={{ width: 390, height: 440, background: '#141E28', padding: 30, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#74C9D8', letterSpacing: 1 }}>不是加几个花哨页面</Text>
+        <Text style={{ fontSize: 30, color: '#FFFFFF', fontWeight: 800, lineHeight: 1.35, marginTop: 14 }}>每项扩展，<br />都接回成绩主流程。</Text>
+        <Box style={{ height: 1, background: '#425C86', margin: '24px 0' }} />
+        <Text style={{ fontSize: 16, color: '#D7DEE5', lineHeight: 1.75 }}>分项影响总成绩；总成绩影响学分、绩点与通知；异议处理又回到同一份成绩记录。</Text>
+        <Text style={{ fontSize: 14, color: '#8FB0D6', marginTop: 20 }}>关键词：可解释，可追踪</Text>
+      </Box>
+      <Box style={{ width: 704, height: 440, gap: 9 }}>
+        {extensions.map((item) => (
+          <Box style={{ height: 80, flexDirection: 'row', alignItems: 'center', gap: 18, borderBottom: '1px solid #E0E3E6' }}>
+            <Text style={{ width: 42, fontSize: 16, color: '#5A7CB7', fontWeight: 800 }}>{item.no}</Text>
+            <Box style={{ width: 172 }}>
+              <Text style={{ fontSize: 20, color: '#253649', fontWeight: 700 }}>{item.name}</Text>
+            </Box>
+            <Text style={{ width: 450, fontSize: 15, color: '#5A6B7D', lineHeight: 1.5 }}>{item.desc}</Text>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+    <Box style={{ height: 20, marginTop: 20, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>来源：README 成品化扩展功能、用户故事与数据模型</Text>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>10 / 12</Text>
+    </Box>
+  </Box>
+</Slide>

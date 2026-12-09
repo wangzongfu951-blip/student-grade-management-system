@@ -1,0 +1,42 @@
+const steps = ['录入', '暂存', '确认', '公布'];
+
+<Slide style={{ width: 1280, height: 720, padding: 64, background: '#141E28', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ width: '100%', height: 592, flexDirection: 'row', alignItems: 'center', gap: 64 }}>
+    <Box style={{ width: 680, gap: 20 }}>
+      <Text style={{ fontSize: 16, color: '#74C9D8', fontWeight: 700, letterSpacing: 2 }}>软件项目汇报答辩</Text>
+      <Text style={{ fontSize: 64, color: '#FFFFFF', lineHeight: 1.16, fontWeight: 800, letterSpacing: -2 }}>高校学生<br />成绩管理系统</Text>
+      <Text style={{ fontSize: 24, color: '#D7DEE5', lineHeight: 1.5 }}>从成绩录入到学业反馈，<br />让每一次公布都有依据。</Text>
+      <Box style={{ flexDirection: 'row', gap: 12, marginTop: 18 }}>
+        <Box style={{ padding: '8px 14px', border: '1px solid #425C86', borderRadius: 4 }}>
+          <Text style={{ fontSize: 15, color: '#C9D7E4' }}>教师端</Text>
+        </Box>
+        <Box style={{ padding: '8px 14px', border: '1px solid #425C86', borderRadius: 4 }}>
+          <Text style={{ fontSize: 15, color: '#C9D7E4' }}>学生端</Text>
+        </Box>
+        <Box style={{ padding: '8px 14px', border: '1px solid #425C86', borderRadius: 4 }}>
+          <Text style={{ fontSize: 15, color: '#C9D7E4' }}>Java · Spring Boot · Vue 3</Text>
+        </Box>
+      </Box>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 30 }}>
+        <Text style={{ fontSize: 16, color: '#8FB0D6' }}>汇报人：王宗富</Text>
+        <Box style={{ width: 1, height: 14, background: '#425C86' }} />
+        <Text style={{ fontSize: 16, color: '#8FB0D6' }}>2026.11</Text>
+      </Box>
+    </Box>
+    <Box style={{ width: 400, height: 430, background: '#1B2935', border: '1px solid #425C86', borderRadius: 4, padding: 32, justifyContent: 'space-between' }}>
+      <Box>
+        <Text style={{ fontSize: 14, color: '#74C9D8', letterSpacing: 1 }}>一份成绩的完整旅程</Text>
+        <Text style={{ fontSize: 26, color: '#FFFFFF', fontWeight: 700, lineHeight: 1.4, marginTop: 12 }}>状态清楚，<br />责任才清楚。</Text>
+      </Box>
+      <Box style={{ gap: 12 }}>
+        {steps.map((item, index) => (
+          <Box style={{ height: 58, flexDirection: 'row', alignItems: 'center', gap: 18, padding: '0 16px', background: index === 3 ? '#5A7CB7' : '#263746', borderRadius: 3 }}>
+            <Text style={{ fontSize: 18, color: index === 3 ? '#FFFFFF' : '#8FB0D6', fontWeight: 700 }}>0{index + 1}</Text>
+            <Text style={{ fontSize: 21, color: '#FFFFFF', fontWeight: 600 }}>{item}</Text>
+            {index < 3 ? <Text style={{ fontSize: 16, color: '#74C9D8', marginLeft: 'auto' }}>↓</Text> : null}
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  </Box>
+</Slide>

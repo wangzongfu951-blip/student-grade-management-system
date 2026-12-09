@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: grade-system
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USER:}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  mvc:
+    log-request-details: false
+  main:
+    banner-mode: off
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+grade:
+  session-secret: ${SESSION_SECRET}
+  session-cookie-secure: ${SESSION_COOKIE_SECURE:false}
+  session-ttl: ${SESSION_TTL:PT8H}
+  seed-enabled: ${SEED_ENABLED:false}

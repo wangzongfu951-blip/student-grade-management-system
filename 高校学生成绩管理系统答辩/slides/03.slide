@@ -1,0 +1,50 @@
+const teacherItems = ['教学总览', '班级与学生', '课程与成员', '成绩录入 / 暂存', '成绩分析 / 导出', '通知 / 异议处理'];
+const studentItems = ['我的课程', '已公布成绩', '学习总览', '学分与绩点', '个人成绩单', '通知 / 成绩异议'];
+
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ width: '100%', height: 600 }}>
+    <Box style={{ height: 76, gap: 8 }}>
+      <Text style={{ fontSize: 14, color: '#5A7CB7', fontWeight: 700, letterSpacing: 1 }}>02 · 功能全景</Text>
+      <Text style={{ fontSize: 34, color: '#253649', fontWeight: 800, lineHeight: 1.2 }}>教师管过程，学生看结果，双端共享同一套业务规则</Text>
+    </Box>
+    <Box style={{ height: 462, marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 28 }}>
+      <Box style={{ width: 400, height: 416, padding: 24, background: '#F4F8FB', borderRadius: 4 }}>
+        <Text style={{ fontSize: 13, color: '#87909B', letterSpacing: 1 }}>教师端 · 过程管理</Text>
+        <Text style={{ fontSize: 22, color: '#253649', fontWeight: 800, marginTop: 8, marginBottom: 14 }}>从建课到公布</Text>
+        <Box style={{ gap: 9 }}>
+          {teacherItems.map((item, index) => (
+            <Box style={{ height: 47, flexDirection: 'row', alignItems: 'center', gap: 14, borderBottom: index < 5 ? '1px solid #E0E3E6' : 'none' }}>
+              <Text style={{ fontSize: 14, color: '#5A7CB7', fontWeight: 700 }}>{String(index + 1).padStart(2, '0')}</Text>
+              <Text style={{ fontSize: 17, color: '#3B4A5B' }}>{item}</Text>
+            </Box>
+          ))}
+        </Box>
+      </Box>
+      <Box style={{ width: 260, height: 310, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 13, color: '#87909B', marginBottom: 12 }}>同一份业务事实</Text>
+        <Box style={{ width: 220, height: 220, borderRadius: 110, background: '#141E28', alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 28, color: '#FFFFFF', fontWeight: 800 }}>成绩册</Text>
+          <Text style={{ fontSize: 15, color: '#74C9D8', marginTop: 8 }}>DRAFT / CONFIRMED</Text>
+          <Text style={{ fontSize: 14, color: '#C9D7E4', marginTop: 8 }}>一课 · 一班 · 一册</Text>
+        </Box>
+        <Text style={{ fontSize: 14, color: '#5A6B7D', marginTop: 14, textAlign: 'center' }}>状态在服务端，<br />不靠页面隐藏。</Text>
+      </Box>
+      <Box style={{ width: 400, height: 416, padding: 24, background: '#E8F4F7', borderRadius: 4 }}>
+        <Text style={{ fontSize: 13, color: '#87909B', letterSpacing: 1 }}>学生端 · 结果查询</Text>
+        <Text style={{ fontSize: 22, color: '#253649', fontWeight: 800, marginTop: 8, marginBottom: 14 }}>只属于自己的数据</Text>
+        <Box style={{ gap: 9 }}>
+          {studentItems.map((item, index) => (
+            <Box style={{ height: 47, flexDirection: 'row', alignItems: 'center', gap: 14, borderBottom: index < 5 ? '1px solid #CFE1E7' : 'none' }}>
+              <Text style={{ fontSize: 14, color: '#2E4A70', fontWeight: 700 }}>{String(index + 1).padStart(2, '0')}</Text>
+              <Text style={{ fontSize: 17, color: '#3B4A5B' }}>{item}</Text>
+            </Box>
+          ))}
+        </Box>
+      </Box>
+    </Box>
+    <Box style={{ height: 20, marginTop: 12, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>来源：README 功能清单、需求规格与用户故事 S01–S23</Text>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>03 / 12</Text>
+    </Box>
+  </Box>
+</Slide>

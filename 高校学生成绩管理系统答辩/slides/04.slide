@@ -1,0 +1,46 @@
+const flow = [
+  { title: '按班录入', note: '留空与 0 分分开', bg: '#F4F8FB', color: '#2E4A70' },
+  { title: '中断续接', note: '合法部分先保存', bg: '#E8F4F7', color: '#2E4A70' },
+  { title: '整班校验', note: '谁没录、谁不合法', bg: '#D7E8F3', color: '#253649' },
+  { title: '最终确认', note: '二次确认后只读', bg: '#5A7CB7', color: '#FFFFFF' },
+  { title: '查询与统计', note: '学生看结果，教师看分布', bg: '#141E28', color: '#FFFFFF' }
+];
+
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ width: '100%', height: 600 }}>
+    <Box style={{ height: 82 }}>
+      <Text style={{ fontSize: 14, color: '#5A7CB7', fontWeight: 700, letterSpacing: 1 }}>03 · 核心业务流程</Text>
+      <Text style={{ fontSize: 34, color: '#253649', fontWeight: 800, lineHeight: 1.2, marginTop: 8 }}>成绩从录入到公布，状态全程受控</Text>
+    </Box>
+    <Box style={{ height: 140, marginTop: 28, flexDirection: 'row', alignItems: 'center', gap: 25 }}>
+      {flow.map((item, index) => (
+        <Box style={{ width: 207, height: 126, padding: 18, background: item.bg, borderRadius: 4 }}>
+          <Text style={{ fontSize: 14, color: item.color, fontWeight: 700 }}>0{index + 1} {index < flow.length - 1 ? '→' : ''}</Text>
+          <Text style={{ fontSize: 21, color: item.color, fontWeight: 800, marginTop: 8 }}>{item.title}</Text>
+          <Text style={{ fontSize: 14, color: item.color, opacity: 0.85, lineHeight: 1.4, marginTop: 6 }}>{item.note}</Text>
+        </Box>
+      ))}
+    </Box>
+    <Box style={{ height: 270, marginTop: 34, flexDirection: 'row', gap: 20 }}>
+      <Box style={{ flex: 1, padding: 28, background: '#FFFFFF', border: '1px solid #E0E3E6', borderTop: '4px solid #2E4A70' }}>
+        <Text style={{ fontSize: 13, color: '#87909B' }}>规则一</Text>
+        <Text style={{ fontSize: 27, color: '#253649', fontWeight: 800, marginTop: 12 }}>未录入 ≠ 0 分</Text>
+        <Text style={{ fontSize: 17, color: '#5A6B7D', lineHeight: 1.7, marginTop: 12 }}>数据库用 NULL 表示未录入；统计不把它算作不及格，学生端也不显示数字。</Text>
+      </Box>
+      <Box style={{ flex: 1, padding: 28, background: '#FFFFFF', border: '1px solid #E0E3E6', borderTop: '4px solid #5A7CB7' }}>
+        <Text style={{ fontSize: 13, color: '#87909B' }}>规则二</Text>
+        <Text style={{ fontSize: 27, color: '#253649', fontWeight: 800, marginTop: 12 }}>0 分必须说明原因</Text>
+        <Text style={{ fontSize: 17, color: '#5A6B7D', lineHeight: 1.7, marginTop: 12 }}>旷课、缺勤、早退或其他原因未选择时，整班不能进入最终确认。</Text>
+      </Box>
+      <Box style={{ flex: 1, padding: 28, background: '#141E28', borderTop: '4px solid #74C9D8' }}>
+        <Text style={{ fontSize: 13, color: '#8FB0D6' }}>规则三</Text>
+        <Text style={{ fontSize: 27, color: '#FFFFFF', fontWeight: 800, marginTop: 12 }}>确认后进入只读</Text>
+        <Text style={{ fontSize: 17, color: '#D7DEE5', lineHeight: 1.7, marginTop: 12 }}>公布是终态：接口拒绝改写，页面不提供解锁入口，避免成绩被静默修改。</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 20, marginTop: 22, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>来源：需求规格 BR08–BR13、用户故事 S15–S21</Text>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>04 / 12</Text>
+    </Box>
+  </Box>
+</Slide>

@@ -1,0 +1,36 @@
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ width: '100%', height: 600 }}>
+    <Box style={{ height: 76, gap: 8 }}>
+      <Text style={{ fontSize: 14, color: '#5A7CB7', fontWeight: 700, letterSpacing: 1 }}>05 · 分析与导出</Text>
+      <Text style={{ fontSize: 32, color: '#253649', fontWeight: 800, lineHeight: 1.2 }}>成绩分析不仅看均分，还能定位班级与学生</Text>
+    </Box>
+    <Box style={{ height: 452, marginTop: 20, flexDirection: 'row', gap: 28, alignItems: 'center' }}>
+      <Box style={{ width: 470, height: 430, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 15, color: '#87909B' }}>成绩分析中心 · 真实界面</Text>
+        <Text style={{ fontSize: 28, color: '#253649', fontWeight: 800, lineHeight: 1.4, marginTop: 12 }}>从全班分布，<br />一直看到某个学生。</Text>
+        <Box style={{ height: 1, background: '#E0E3E6', margin: '22px 0' }} />
+        <Box style={{ gap: 18 }}>
+          <Box>
+            <Text style={{ fontSize: 18, color: '#253649', fontWeight: 700 }}>先看整体</Text>
+            <Text style={{ fontSize: 16, color: '#5A6B7D', lineHeight: 1.55, marginTop: 4 }}>平均分、及格率、优秀率与分数段分布同屏呈现。</Text>
+          </Box>
+          <Box>
+            <Text style={{ fontSize: 18, color: '#253649', fontWeight: 700 }}>再做对比</Text>
+            <Text style={{ fontSize: 16, color: '#5A6B7D', lineHeight: 1.55, marginTop: 4 }}>按课程、班级和学生筛选，定位差距出在哪一层。</Text>
+          </Box>
+          <Box>
+            <Text style={{ fontSize: 18, color: '#253649', fontWeight: 700 }}>最后带走</Text>
+            <Text style={{ fontSize: 16, color: '#5A6B7D', lineHeight: 1.55, marginTop: 4 }}>当前课程成绩单可直接导出为 UTF-8 CSV。</Text>
+          </Box>
+        </Box>
+      </Box>
+      <Box style={{ width: 638, height: 443, background: '#F4F8FB', border: '1px solid #E0E3E6', borderRadius: 4, padding: 8 }}>
+        <Image src="assets/teacher-analytics.png" style={{ width: 620, height: 425, objectFit: 'contain', borderRadius: 2 }} />
+      </Box>
+    </Box>
+    <Box style={{ height: 20, marginTop: 20, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>图片来源：成绩管理系统成绩分析实际截图</Text>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>06 / 12</Text>
+    </Box>
+  </Box>
+</Slide>

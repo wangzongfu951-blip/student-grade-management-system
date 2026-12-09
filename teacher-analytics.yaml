@@ -1,0 +1,258 @@
+- generic [ref=e2]:
+  - link "跳到主要内容" [ref=e3] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - text: 
+      - link "高校成绩管理" [ref=e6] [cursor=pointer]:
+        - /url: "#/teacher/dashboard"
+        - generic [ref=e8]: 
+        - generic [ref=e9]: 高校成绩管理
+  - generic [ref=e32]:
+    - complementary [ref=e33]:
+      - generic [ref=e34]: 教师工作台
+      - navigation "主要导航" [ref=e35]:
+        - link "教学总览" [ref=e36] [cursor=pointer]:
+          - /url: "#/teacher/dashboard"
+          - generic [ref=e37]: 
+          - generic [ref=e38]: 教学总览
+        - link "我的课程" [ref=e39] [cursor=pointer]:
+          - /url: "#/courses"
+          - generic [ref=e40]: 
+          - generic [ref=e41]: 我的课程
+        - link "成绩分析" [active] [ref=e42] [cursor=pointer]:
+          - /url: "#/analytics"
+          - generic [ref=e43]: 
+          - generic [ref=e44]: 成绩分析
+        - link "班级与学生" [ref=e45] [cursor=pointer]:
+          - /url: "#/roster"
+          - generic [ref=e46]: 
+          - generic [ref=e47]: 班级与学生
+        - link "操作留痕" [ref=e48] [cursor=pointer]:
+          - /url: "#/audit"
+          - generic [ref=e49]: 
+          - generic [ref=e50]: 操作留痕
+      - generic [ref=e51]:
+        - generic [ref=e52]: 王
+        - generic [ref=e53]:
+          - strong [ref=e54]: 王老师
+          - generic [ref=e55]: 教师
+        - button "退出登录" [ref=e56] [cursor=pointer]:
+          - generic [ref=e57]: 
+    - main [ref=e58]:
+      - generic [ref=e265]:
+        - generic [ref=e266]:
+          - heading "成绩分析中心" [level=1] [ref=e267]
+          - paragraph [ref=e268]: 从课程、班级到学生逐层定位教学问题。
+        - generic [ref=e269]:
+          - link "课程详情" [ref=e270] [cursor=pointer]:
+            - /url: "#/courses/1"
+          - button " 导出成绩单" [ref=e271] [cursor=pointer]:
+            - generic [ref=e272]: 
+            - text: 导出成绩单
+      - generic [ref=e273]:
+        - generic [ref=e274]:
+          - generic [ref=e275]: 分析课程
+          - combobox "选择分析课程" [ref=e276]:
+            - option "数据结构（CS201）" [selected]
+            - option "编译原理（CS203）"
+        - generic [ref=e277]:
+          - generic [ref=e278]: 
+          - text: 统计包含草稿；学生端仅展示已确认成绩
+      - generic [ref=e279]:
+        - generic [ref=e280]:
+          - term [ref=e281]: 课程人数
+          - definition [ref=e282]: 6人
+        - generic [ref=e283]:
+          - term [ref=e284]: 平均成绩
+          - definition [ref=e285]: "56.3"
+        - generic [ref=e286]:
+          - term [ref=e287]: 及格率
+          - definition [ref=e288]: 50%
+        - generic [ref=e289]:
+          - term [ref=e290]: 优秀率
+          - definition [ref=e291]: 25%
+        - generic [ref=e292]:
+          - term [ref=e293]: 待录入
+          - definition [ref=e294]: 2人
+      - generic [ref=e295]:
+        - generic [ref=e296]:
+          - generic [ref=e297]:
+            - generic [ref=e298]:
+              - heading "分数段分布" [level=2] [ref=e299]
+              - paragraph [ref=e300]: 识别整体成绩结构与集中区间
+            - generic [ref=e301]: 分数范围 0–92 分
+          - img "成绩分布，共 4 份已录入成绩。60 分以下 2 人，60–69 0 人，70–79 1 人，80–89 0 人，90–100 1 人" [ref=e302]:
+            - generic [ref=e303]:
+              - generic [ref=e304]: "2"
+              - generic [ref=e307]: 60 分以下
+            - generic [ref=e308]:
+              - generic [ref=e309]: "0"
+              - generic [ref=e311]: 60–69
+            - generic [ref=e312]:
+              - generic [ref=e313]: "1"
+              - generic [ref=e316]: 70–79
+            - generic [ref=e317]:
+              - generic [ref=e318]: "0"
+              - generic [ref=e320]: 80–89
+            - generic [ref=e321]:
+              - generic [ref=e322]: "1"
+              - generic [ref=e325]: 90–100
+        - generic [ref=e326]:
+          - generic [ref=e327]:
+            - heading "课程质量概览" [level=2] [ref=e328]
+            - generic [ref=e329]: 
+          - generic [ref=e331]:
+            - strong [ref=e332]: 50%
+            - generic [ref=e333]: 课程及格率
+          - generic [ref=e334]:
+            - generic [ref=e335]:
+              - term [ref=e336]: 已确认成绩册
+              - definition [ref=e337]: 0/2
+            - generic [ref=e338]:
+              - term [ref=e339]: 不及格人数
+              - definition [ref=e340]: "2"
+            - generic [ref=e341]:
+              - term [ref=e342]: 待完成人数
+              - definition [ref=e343]: "2"
+      - generic [ref=e344]:
+        - generic [ref=e345]:
+          - generic [ref=e346]:
+            - heading "班级对比" [level=2] [ref=e347]
+            - paragraph [ref=e348]: 对比各班录入进度、平均分与及格率
+          - generic [ref=e349]: 2 个班级
+        - generic [ref=e350]:
+          - article [ref=e351]:
+            - generic [ref=e352]:
+              - generic [ref=e353]:
+                - strong [ref=e354]: 软件工程 2401 班
+                - generic [ref=e355]: 5 名学生
+              - generic [ref=e356]: 草稿
+            - generic [ref=e358]:
+              - generic [ref=e359]:
+                - generic [ref=e360]: 平均分
+                - strong [ref=e361]: "75"
+              - generic [ref=e362]:
+                - generic [ref=e363]: 及格率
+                - strong [ref=e364]: 66.7%
+              - generic [ref=e365]:
+                - generic [ref=e366]: 待录入
+                - strong [ref=e367]: "2"
+            - progressbar "软件工程 2401 班录入进度" [ref=e368]
+            - link "进入成绩册 " [ref=e369] [cursor=pointer]:
+              - /url: "#/courses/1/sheets/1"
+              - text: 进入成绩册
+              - generic [ref=e370]: 
+          - article [ref=e371]:
+            - generic [ref=e372]:
+              - generic [ref=e373]:
+                - strong [ref=e374]: 软件工程 2402 班
+                - generic [ref=e375]: 1 名学生
+              - generic [ref=e376]: 草稿
+            - generic [ref=e378]:
+              - generic [ref=e379]:
+                - generic [ref=e380]: 平均分
+                - strong [ref=e381]: "0"
+              - generic [ref=e382]:
+                - generic [ref=e383]: 及格率
+                - strong [ref=e384]: 0%
+              - generic [ref=e385]:
+                - generic [ref=e386]: 待录入
+                - strong [ref=e387]: "0"
+            - progressbar "软件工程 2402 班录入进度" [ref=e388]
+            - link "进入成绩册 " [ref=e389] [cursor=pointer]:
+              - /url: "#/courses/1/sheets/2"
+              - text: 进入成绩册
+              - generic [ref=e390]: 
+      - generic [ref=e391]:
+        - generic [ref=e392]:
+          - generic [ref=e393]:
+            - heading "学生成绩明细" [level=2] [ref=e394]
+            - paragraph [ref=e395]: 按班级、风险状态或姓名快速筛选
+          - generic [ref=e396]: 6/6 人
+        - generic [ref=e397]:
+          - generic [ref=e398]:
+            - generic [ref=e399]: 
+            - searchbox "搜索学生姓名或学号" [ref=e400]
+          - combobox "按班级筛选" [ref=e401]:
+            - option "全部班级" [selected]
+            - option "软件工程 2401 班"
+            - option "软件工程 2402 班"
+          - generic [ref=e402]:
+            - button "全部" [pressed] [ref=e403] [cursor=pointer]
+            - button "不及格" [ref=e404] [cursor=pointer]
+            - button "待录入" [ref=e405] [cursor=pointer]
+            - button "正常" [ref=e406] [cursor=pointer]
+        - table [ref=e408]:
+          - rowgroup [ref=e409]:
+            - row "学生 班级 成绩 状态 成绩册" [ref=e410]:
+              - columnheader "学生" [ref=e411]
+              - columnheader "班级" [ref=e412]
+              - columnheader "成绩" [ref=e413]
+              - columnheader "状态" [ref=e414]
+              - columnheader "成绩册" [ref=e415]
+          - rowgroup [ref=e416]:
+            - row "张一24068240101 软件工程 2401 班 78 正常 草稿" [ref=e417]:
+              - cell "张一24068240101" [ref=e418]:
+                - generic [ref=e419]:
+                  - strong [ref=e420]: 张一
+                  - text: "24068240101"
+              - cell "软件工程 2401 班" [ref=e421]
+              - cell "78" [ref=e422]:
+                - strong [ref=e423]: "78"
+              - cell "正常" [ref=e424]:
+                - generic [ref=e425]: 正常
+              - cell "草稿" [ref=e427]
+            - row "张二24068240102 软件工程 2401 班 55 不及格 草稿" [ref=e428]:
+              - cell "张二24068240102" [ref=e429]:
+                - generic [ref=e430]:
+                  - strong [ref=e431]: 张二
+                  - text: "24068240102"
+              - cell "软件工程 2401 班" [ref=e432]
+              - cell "55" [ref=e433]:
+                - strong [ref=e434]: "55"
+              - cell "不及格" [ref=e435]:
+                - generic [ref=e436]: 不及格
+              - cell "草稿" [ref=e438]
+            - row "张三24068240103 软件工程 2401 班 92 优秀 草稿" [ref=e439]:
+              - cell "张三24068240103" [ref=e440]:
+                - generic [ref=e441]:
+                  - strong [ref=e442]: 张三
+                  - text: "24068240103"
+              - cell "软件工程 2401 班" [ref=e443]
+              - cell "92" [ref=e444]:
+                - strong [ref=e445]: "92"
+              - cell "优秀" [ref=e446]:
+                - generic [ref=e447]: 优秀
+              - cell "草稿" [ref=e449]
+            - row "张四24068240104 软件工程 2401 班 — 待录入 草稿" [ref=e450]:
+              - cell "张四24068240104" [ref=e451]:
+                - generic [ref=e452]:
+                  - strong [ref=e453]: 张四
+                  - text: "24068240104"
+              - cell "软件工程 2401 班" [ref=e454]
+              - cell "—" [ref=e455]
+              - cell "待录入" [ref=e456]:
+                - generic [ref=e457]: 待录入
+              - cell "草稿" [ref=e459]
+            - row "张五24068240105 软件工程 2401 班 — 待录入 草稿" [ref=e460]:
+              - cell "张五24068240105" [ref=e461]:
+                - generic [ref=e462]:
+                  - strong [ref=e463]: 张五
+                  - text: "24068240105"
+              - cell "软件工程 2401 班" [ref=e464]
+              - cell "—" [ref=e465]
+              - cell "待录入" [ref=e466]:
+                - generic [ref=e467]: 待录入
+              - cell "草稿" [ref=e469]
+            - row "李一24068240201 软件工程 2402 班 0 不及格 草稿" [ref=e470]:
+              - cell "李一24068240201" [ref=e471]:
+                - generic [ref=e472]:
+                  - strong [ref=e473]: 李一
+                  - text: "24068240201"
+              - cell "软件工程 2402 班" [ref=e474]
+              - cell "0" [ref=e475]:
+                - strong [ref=e476]: "0"
+              - cell "不及格" [ref=e477]:
+                - generic [ref=e478]: 不及格
+              - cell "草稿" [ref=e480]

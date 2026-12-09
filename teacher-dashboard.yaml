@@ -1,0 +1,233 @@
+- generic [ref=e2]:
+  - link "跳到主要内容" [ref=e3] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - text: 
+      - link "高校成绩管理" [ref=e6] [cursor=pointer]:
+        - /url: "#/teacher/dashboard"
+        - generic [ref=e8]: 
+        - generic [ref=e9]: 高校成绩管理
+  - generic [ref=e32]:
+    - complementary [ref=e33]:
+      - generic [ref=e34]: 教师工作台
+      - navigation "主要导航" [ref=e35]:
+        - link "教学总览" [ref=e36] [cursor=pointer]:
+          - /url: "#/teacher/dashboard"
+          - generic [ref=e37]: 
+          - generic [ref=e38]: 教学总览
+        - link "我的课程" [ref=e39] [cursor=pointer]:
+          - /url: "#/courses"
+          - generic [ref=e40]: 
+          - generic [ref=e41]: 我的课程
+        - link "成绩分析" [ref=e42] [cursor=pointer]:
+          - /url: "#/analytics"
+          - generic [ref=e43]: 
+          - generic [ref=e44]: 成绩分析
+        - link "班级与学生" [ref=e45] [cursor=pointer]:
+          - /url: "#/roster"
+          - generic [ref=e46]: 
+          - generic [ref=e47]: 班级与学生
+        - link "操作留痕" [ref=e48] [cursor=pointer]:
+          - /url: "#/audit"
+          - generic [ref=e49]: 
+          - generic [ref=e50]: 操作留痕
+      - generic [ref=e51]:
+        - generic [ref=e52]: 王
+        - generic [ref=e53]:
+          - strong [ref=e54]: 王老师
+          - generic [ref=e55]: 教师
+        - button "退出登录" [ref=e56] [cursor=pointer]:
+          - generic [ref=e57]: 
+    - main [ref=e58]:
+      - generic [ref=e59]:
+        - generic [ref=e60]:
+          - heading "教学总览" [level=1] [ref=e61]
+          - paragraph [ref=e62]: 王老师老师，集中查看教学进度和需要关注的学生。
+        - generic [ref=e63]:
+          - link " 管理课程" [ref=e64] [cursor=pointer]:
+            - /url: "#/courses"
+            - generic [ref=e65]: 
+            - text: 管理课程
+          - link " 成绩分析" [ref=e66] [cursor=pointer]:
+            - /url: "#/analytics"
+            - generic [ref=e67]: 
+            - text: 成绩分析
+      - generic [ref=e68]:
+        - generic [ref=e69]:
+          - generic [ref=e71]: 
+          - term [ref=e72]: 负责课程
+          - definition [ref=e73]: 2门
+        - generic [ref=e74]:
+          - generic [ref=e76]: 
+          - term [ref=e77]: 覆盖学生
+          - definition [ref=e78]: 6人
+        - generic [ref=e79]:
+          - generic [ref=e81]: 
+          - term [ref=e82]: 成绩录入
+          - definition [ref=e83]: 9/11
+        - generic [ref=e84]:
+          - generic [ref=e86]: 
+          - term [ref=e87]: 平均成绩
+          - definition [ref=e88]: 66.8分
+      - generic [ref=e89]:
+        - generic [ref=e90]:
+          - generic [ref=e91]:
+            - heading "成绩录入进度" [level=2] [ref=e92]
+            - generic [ref=e93]: 1 门课程已完成
+          - generic [ref=e95]:
+            - strong [ref=e96]: 82%
+            - generic [ref=e97]: 总体完成率
+          - progressbar "成绩录入进度" [ref=e98]
+          - generic [ref=e99]:
+            - generic [ref=e100]:
+              - term [ref=e101]: 已录入
+              - definition [ref=e102]: "9"
+            - generic [ref=e103]:
+              - term [ref=e104]: 待录入
+              - definition [ref=e105]: "2"
+            - generic [ref=e106]:
+              - term [ref=e107]: 及格率
+              - definition [ref=e108]: 66.7%
+            - generic [ref=e109]:
+              - term [ref=e110]: 优秀率
+              - definition [ref=e111]: 22.2%
+        - generic [ref=e112]:
+          - generic [ref=e113]:
+            - generic [ref=e114]:
+              - heading "成绩分布" [level=2] [ref=e115]
+              - paragraph [ref=e116]: 全部在授课程的已录入成绩
+            - generic [ref=e117]: 9 份
+          - img "成绩分布，共 9 份已录入成绩。60 分以下 3 人，60–69 1 人，70–79 2 人，80–89 1 人，90–100 2 人" [ref=e118]:
+            - generic [ref=e119]:
+              - generic [ref=e120]: "3"
+              - generic [ref=e123]: 60 分以下
+            - generic [ref=e124]:
+              - generic [ref=e125]: "1"
+              - generic [ref=e128]: 60–69
+            - generic [ref=e129]:
+              - generic [ref=e130]: "2"
+              - generic [ref=e133]: 70–79
+            - generic [ref=e134]:
+              - generic [ref=e135]: "1"
+              - generic [ref=e138]: 80–89
+            - generic [ref=e139]:
+              - generic [ref=e140]: "2"
+              - generic [ref=e143]: 90–100
+      - generic [ref=e144]:
+        - generic [ref=e145]:
+          - generic [ref=e146]:
+            - heading "课程运行概况" [level=2] [ref=e147]
+            - paragraph [ref=e148]: 点击课程进入成绩分析，快速定位异常与待办
+          - generic [ref=e149]: 2 门课程
+        - table [ref=e151]:
+          - rowgroup [ref=e152]:
+            - row "课程 录入进度 平均分 及格率 成绩册 操作" [ref=e153]:
+              - columnheader "课程" [ref=e154]
+              - columnheader "录入进度" [ref=e155]
+              - columnheader "平均分" [ref=e156]
+              - columnheader "及格率" [ref=e157]
+              - columnheader "成绩册" [ref=e158]
+              - columnheader "操作" [ref=e159]
+          - rowgroup [ref=e160]:
+            - row "数据结构 CS201 4 4/6 56.3 50% 0/2 已确认 分析 " [ref=e161]:
+              - cell "数据结构 CS201" [ref=e162]:
+                - generic [ref=e163]:
+                  - strong [ref=e164]: 数据结构
+                  - generic [ref=e165]: CS201
+              - cell "4 4/6" [ref=e166]:
+                - generic [ref=e167]:
+                  - progressbar [ref=e168]
+                  - generic [ref=e169]: 4/6
+              - cell "56.3" [ref=e170]
+              - cell "50%" [ref=e171]
+              - cell "0/2 已确认" [ref=e172]:
+                - generic [ref=e173]: 0/2 已确认
+              - cell "分析 " [ref=e175]:
+                - link "分析 " [ref=e176] [cursor=pointer]:
+                  - /url: "#/analytics?courseId=1"
+                  - text: 分析
+                  - generic [ref=e177]: 
+            - row "编译原理 CS203 5 5/5 75.2 80% 1/1 已确认 分析 " [ref=e178]:
+              - cell "编译原理 CS203" [ref=e179]:
+                - generic [ref=e180]:
+                  - strong [ref=e181]: 编译原理
+                  - generic [ref=e182]: CS203
+              - cell "5 5/5" [ref=e183]:
+                - generic [ref=e184]:
+                  - progressbar [ref=e185]
+                  - generic [ref=e186]: 5/5
+              - cell "75.2" [ref=e187]
+              - cell "80%" [ref=e188]
+              - cell "1/1 已确认" [ref=e189]:
+                - generic [ref=e190]: 1/1 已确认
+              - cell "分析 " [ref=e192]:
+                - link "分析 " [ref=e193] [cursor=pointer]:
+                  - /url: "#/analytics?courseId=3"
+                  - text: 分析
+                  - generic [ref=e194]: 
+      - generic [ref=e195]:
+        - generic [ref=e196]:
+          - generic [ref=e197]:
+            - generic [ref=e198]:
+              - heading "学业预警与待办" [level=2] [ref=e199]
+              - paragraph [ref=e200]: 不及格和未录入分开处理
+            - generic [ref=e201]: 5 项
+          - list [ref=e202]:
+            - listitem [ref=e203]:
+              - generic [ref=e205]: 
+              - generic [ref=e206]:
+                - strong [ref=e207]: 张四 · 数据结构
+                - generic [ref=e208]: 软件工程 2401 班 / 24068240104
+              - generic [ref=e209]: 待录入
+              - link "查看成绩分析" [ref=e211] [cursor=pointer]:
+                - /url: "#/analytics?courseId=1"
+                - generic [ref=e212]: 
+            - listitem [ref=e213]:
+              - generic [ref=e215]: 
+              - generic [ref=e216]:
+                - strong [ref=e217]: 张五 · 数据结构
+                - generic [ref=e218]: 软件工程 2401 班 / 24068240105
+              - generic [ref=e219]: 待录入
+              - link "查看成绩分析" [ref=e221] [cursor=pointer]:
+                - /url: "#/analytics?courseId=1"
+                - generic [ref=e222]: 
+            - listitem [ref=e223]:
+              - generic [ref=e225]: 
+              - generic [ref=e226]:
+                - strong [ref=e227]: 李一 · 数据结构
+                - generic [ref=e228]: 软件工程 2402 班 / 24068240201
+              - generic [ref=e229]: 0 分
+              - link "查看成绩分析" [ref=e231] [cursor=pointer]:
+                - /url: "#/analytics?courseId=1"
+                - generic [ref=e232]: 
+            - listitem [ref=e233]:
+              - generic [ref=e235]: 
+              - generic [ref=e236]:
+                - strong [ref=e237]: 张二 · 数据结构
+                - generic [ref=e238]: 软件工程 2401 班 / 24068240102
+              - generic [ref=e239]: 55 分
+              - link "查看成绩分析" [ref=e241] [cursor=pointer]:
+                - /url: "#/analytics?courseId=1"
+                - generic [ref=e242]: 
+            - listitem [ref=e243]:
+              - generic [ref=e245]: 
+              - generic [ref=e246]:
+                - strong [ref=e247]: 张三 · 编译原理
+                - generic [ref=e248]: 软件工程 2401 班 / 24068240103
+              - generic [ref=e249]: 59 分
+              - link "查看成绩分析" [ref=e251] [cursor=pointer]:
+                - /url: "#/analytics?courseId=3"
+                - generic [ref=e252]: 
+        - generic [ref=e253]:
+          - generic [ref=e254]:
+            - generic [ref=e255]:
+              - heading "最近操作" [level=2] [ref=e256]
+              - paragraph [ref=e257]: 关键业务动作自动留痕
+            - link "全部记录" [ref=e258] [cursor=pointer]:
+              - /url: "#/audit"
+          - list [ref=e259]:
+            - listitem [ref=e260]:
+              - generic [ref=e262]:
+                - strong [ref=e263]: 确认并公布成绩
+                - generic [ref=e264]: 2026-11-17 17:31:08

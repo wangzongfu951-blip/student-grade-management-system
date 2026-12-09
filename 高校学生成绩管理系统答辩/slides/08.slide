@@ -1,0 +1,35 @@
+const edges = [
+  { tag: '数据边界', title: '未录入 ≠ 0 分', body: '数据库用 NULL 表示未录入；0 分是真实成绩，必须选择原因。', result: '统计不误判，学生不背锅' },
+  { tag: '权限边界', title: '身份只认登录凭据', body: '服务端判定当前用户，越权请求直接拒绝，不靠界面隐藏。', result: '改参数也拿不到别人成绩' },
+  { tag: '并发边界', title: '旧版本不能覆盖新数据', body: '保存前比对成绩册版本号，冲突时拒绝并保留教师输入。', result: '两个窗口同时改也不丢分' },
+  { tag: '历史边界', title: '转班不改历史分组', body: '课程成员写入时保存班级快照，之后转班或改班名都不动旧账。', result: '成绩不会跟着学生搬家' }
+];
+
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ width: '100%', height: 600 }}>
+    <Box style={{ height: 76, gap: 8 }}>
+      <Text style={{ fontSize: 14, color: '#5A7CB7', fontWeight: 700, letterSpacing: 1 }}>07 · 异常与权限</Text>
+      <Text style={{ fontSize: 34, color: '#253649', fontWeight: 800, lineHeight: 1.2 }}>未录入、0 分、越权和转班，都有明确处理</Text>
+    </Box>
+    <Box style={{ height: 456, marginTop: 20, gap: 18 }}>
+      {[0, 1].map((rowIndex) => (
+        <Box style={{ height: 219, flexDirection: 'row', gap: 18 }}>
+          {edges.slice(rowIndex * 2, rowIndex * 2 + 2).map((item) => (
+            <Box style={{ width: 571, height: 219, padding: 24, background: rowIndex === 0 ? '#F4F8FB' : '#FFFFFF', border: '1px solid #E0E3E6', borderLeft: '4px solid #5A7CB7' }}>
+              <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={{ fontSize: 13, color: '#87909B', letterSpacing: 1 }}>{item.tag}</Text>
+                <Text style={{ fontSize: 13, color: '#2E4A70', fontWeight: 700 }}>{item.result}</Text>
+              </Box>
+              <Text style={{ fontSize: 25, color: '#253649', fontWeight: 800, marginTop: 12 }}>{item.title}</Text>
+              <Text style={{ fontSize: 16, color: '#5A6B7D', lineHeight: 1.6, marginTop: 10 }}>{item.body}</Text>
+            </Box>
+          ))}
+        </Box>
+      ))}
+    </Box>
+    <Box style={{ height: 20, marginTop: 20, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>来源：需求规格 BR01–BR13、数据模型不变量 I1–I10</Text>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>08 / 12</Text>
+    </Box>
+  </Box>
+</Slide>

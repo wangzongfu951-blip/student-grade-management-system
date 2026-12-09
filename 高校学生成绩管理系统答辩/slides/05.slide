@@ -1,0 +1,36 @@
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ width: '100%', height: 600 }}>
+    <Box style={{ height: 76, gap: 8 }}>
+      <Text style={{ fontSize: 14, color: '#5A7CB7', fontWeight: 700, letterSpacing: 1 }}>04 · 教师端演示</Text>
+      <Text style={{ fontSize: 32, color: '#253649', fontWeight: 800, lineHeight: 1.2 }}>教师总览把录入进度、成绩分布和预警放在一起</Text>
+    </Box>
+    <Box style={{ height: 452, marginTop: 20, flexDirection: 'row', gap: 30, alignItems: 'center' }}>
+      <Box style={{ width: 650, height: 451, background: '#F4F8FB', border: '1px solid #E0E3E6', borderRadius: 4, padding: 8 }}>
+        <Image src="assets/teacher-dashboard.png" style={{ width: 632, height: 433, objectFit: 'contain', borderRadius: 2 }} />
+      </Box>
+      <Box style={{ width: 480, height: 430, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 15, color: '#87909B' }}>教学总览 · 真实界面</Text>
+        <Text style={{ fontSize: 30, color: '#253649', fontWeight: 800, lineHeight: 1.35, marginTop: 12 }}>进入系统后，<br />先看哪门课需要处理。</Text>
+        <Box style={{ height: 1, background: '#E0E3E6', margin: '24px 0' }} />
+        <Box style={{ gap: 20 }}>
+          <Box style={{ flexDirection: 'row', gap: 14 }}>
+            <Text style={{ fontSize: 15, color: '#2E4A70', fontWeight: 800 }}>进度</Text>
+            <Text style={{ width: 400, fontSize: 17, color: '#5A6B7D', lineHeight: 1.55 }}>每门课的录入进度、学生数、平均分与及格率集中展示。</Text>
+          </Box>
+          <Box style={{ flexDirection: 'row', gap: 14 }}>
+            <Text style={{ fontSize: 15, color: '#2E4A70', fontWeight: 800 }}>风险</Text>
+            <Text style={{ width: 400, fontSize: 17, color: '#5A6B7D', lineHeight: 1.55 }}>学业预警与课程运行概况，帮助教师先处理最要紧的班。</Text>
+          </Box>
+          <Box style={{ flexDirection: 'row', gap: 14 }}>
+            <Text style={{ fontSize: 15, color: '#2E4A70', fontWeight: 800 }}>留痕</Text>
+            <Text style={{ width: 400, fontSize: 17, color: '#5A6B7D', lineHeight: 1.55 }}>最近操作与确认记录可回看，不是只给一个结果数字。</Text>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+    <Box style={{ height: 20, marginTop: 20, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>图片来源：成绩管理系统教师端实际截图</Text>
+      <Text style={{ fontSize: 13, color: '#87909B' }}>05 / 12</Text>
+    </Box>
+  </Box>
+</Slide>
