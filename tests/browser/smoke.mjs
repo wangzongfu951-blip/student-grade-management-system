@@ -16,7 +16,8 @@ function button(page, name) {
   return page.locator('button').filter({ hasText: new RegExp('^\\s*' + name + '\\s*$') })
 }
 async function login(account, password, width) {
-  const page = await browser.newPage({ viewport: { width, height: 900 } })
+  const context = await browser.newContext({ viewport: { width, height: 900 }, acceptDownloads: true })
+  const page = await context.newPage()
   monitor(page)
   await page.goto(origin + '#/login')
   await page.locator('[name="username"]').fill(account)
