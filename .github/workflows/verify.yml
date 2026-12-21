@@ -1,0 +1,46 @@
+name: Grade system checks
+on:
+  push:
+    branches: [master, 'improve/**']
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+concurrency:
+  group: grade-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit
+      - run: npm test --if-present
+      - run: npm run build
+        env:
+          VITE_DEMO_LOGIN: 'false'
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Run integration and acceptance tests on isolated MySQL
+        run: mvn -B -ntp verify
