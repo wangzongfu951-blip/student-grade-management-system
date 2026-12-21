@@ -119,6 +119,17 @@ public class NotificationService {
         }
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void notifyNewAppeal(long courseId, long appealId) {
+        database.createNativeQuery("""
+                INSERT INTO notification (recipient_user_id, category, title, content, course_id, dedupe_key)
+                SELECT teacher_id, 'GRADE_APPEAL', '待核查的成绩异议',
+                       CONCAT('《', name, '》收到新的成绩异议，请查看工单并回复。'), id, :dedupeKey
+                  FROM course WHERE id = :courseId
+                """).setParameter("courseId", courseId)
+                .setParameter("dedupeKey", "NEW_APPEAL:" + appealId).executeUpdate();
+    }
+
     /** 成绩异议处理结果通知；每次状态变更都发一条，便于学生查看处理轨迹。 */
     @Transactional(propagation = Propagation.MANDATORY)
     public void sendAppealResult(long studentUserId, long courseId, String title, String content) {

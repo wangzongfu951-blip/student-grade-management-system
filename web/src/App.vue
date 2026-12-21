@@ -1,7 +1,7 @@
 <script setup>
 import { ElConfigProvider } from 'element-plus'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, provide, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { canNavigate } from './use-unsaved'
 import RequestState from './components/RequestState.vue'
@@ -17,6 +17,7 @@ const showWorkspace = computed(() => Boolean(session.user) && (route.meta.roles?
 const teacher = computed(() => session.user?.role === 'TEACHER')
 const brandRoute = computed(() => ({ name: showWorkspace.value ? homeRoute(session.user) : 'login' }))
 const notificationResource = useResource(() => showWorkspace.value ? '/notifications' : null)
+provide('refreshNotifications', notificationResource.reload)
 const unreadNotifications = computed(() => (notificationResource.data.value || []).filter(item => !item.readAt).length)
 
 watch(() => route.fullPath, () => {
@@ -81,6 +82,13 @@ onBeforeUnmount(() => {
           <span class="brand-icon"><i class="icon i-graduation-cap" aria-hidden="true"></i></span>
           <span>高校成绩管理</span>
         </RouterLink>
+      </div>
+      <div v-if="showWorkspace" class="topbar-end">
+        <RouterLink class="inbox-link" :to="{ name: 'notifications' }" aria-label="查看通知">
+          <i class="icon i-bell" aria-hidden="true"></i>
+          <span>{{ unreadNotifications ? unreadNotifications + ' 条未读' : '通知' }}</span>
+        </RouterLink>
+        <span class="role-chip">{{ teacher ? '教师' : '学生' }} · {{ session.user.displayName }}</span>
       </div>
     </header>
 

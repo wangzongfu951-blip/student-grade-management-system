@@ -1,5 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { useUnsaved } from '../use-unsaved'
 import { api } from '../api'
 import GlassSelect from '../components/GlassSelect.vue'
 import RequestState from '../components/RequestState.vue'
@@ -8,7 +10,10 @@ import { useApiAction } from '../use-api-action'
 import { useResource } from '../use-resource'
 
 const { data, status, message, reload } = useResource(() => '/teacher/appeals')
-const statusFilter = ref('PENDING')
+const route = useRoute()
+const course = ref(String(route.query.courseId || ''))
+const query = ref('')
+const statusFilter = ref(course.value ? 'all' : 'PENDING')
 const replyTarget = ref(null)
 const replyText = ref('')
 const replyStatus = ref('RESOLVED')
@@ -19,21 +24,33 @@ const statusOptions = [
   { value: 'all', label: '全部状态' },
   { value: 'PENDING', label: '待处理' },
   { value: 'PROCESSING', label: '处理中' },
-  { value: 'RESOLVED', label: '已调整' },
+  { value: 'RESOLVED', label: '已核查' },
   { value: 'REJECTED', label: '维持原成绩' },
 ]
 const replyStatusOptions = [
   { value: 'PROCESSING', label: '处理中', hint: '已收到，正在核对' },
-  { value: 'RESOLVED', label: '已调整', hint: '完成成绩更正' },
+  { value: 'RESOLVED', label: '已核查', hint: '核查结案，不修改成绩' },
   { value: 'REJECTED', label: '维持原成绩', hint: '核对后无需调整' },
 ]
-const labels = { PENDING: '待处理', PROCESSING: '处理中', RESOLVED: '已调整', REJECTED: '维持原成绩' }
+const labels = { PENDING: '待处理', PROCESSING: '处理中', RESOLVED: '已核查', REJECTED: '维持原成绩' }
 const tones = { PENDING: 'amber', PROCESSING: 'amber', RESOLVED: 'green', REJECTED: 'neutral' }
 const appeals = computed(() => data.value || [])
-const visible = computed(() => appeals.value.filter(item => statusFilter.value === 'all' || item.status === statusFilter.value))
+useUnsaved(computed(() => !!replyTarget.value && !!replyText.value.trim()), pending, '回复尚未提交，确定离开吗？')
+const visible = computed(() => appeals.value.filter(item =>
+  (!course.value || String(item.courseId) === course.value)
+  && (statusFilter.value === 'all' || item.status === statusFilter.value)
+  && [item.courseName, item.courseCode, item.studentNo, item.studentName].join(' ').toLowerCase().includes(query.value.trim().toLowerCase())))
 const pendingCount = computed(() => appeals.value.filter(item => item.status === 'PENDING').length)
 
+function refreshTickets() {
+  if (replyTarget.value && !window.confirm('刷新会关闭当前回复，请先复制需保留的内容。继续吗？')) return
+  replyTarget.value = null
+  replyText.value = ''
+  reload()
+}
+
 function startReply(appeal, nextStatus = 'RESOLVED') {
+  if (pending.value || (replyTarget.value && replyText.value && !window.confirm('放弃当前回复并切换工单吗？'))) return
   replyTarget.value = appeal.id
   replyStatus.value = nextStatus
   replyText.value = appeal.reply || ''
@@ -46,7 +63,7 @@ async function submitReply(appeal) {
     return
   }
   const response = await run(() => api.patch(`/appeals/${appeal.id}`, {
-    status: replyStatus.value, reply: replyText.value.trim(),
+    expectedRevision: appeal.revision, status: replyStatus.value, reply: replyText.value.trim(),
   }))
   if (!response) return
   replyTarget.value = null
@@ -60,11 +77,13 @@ async function submitReply(appeal) {
   <div class="page-head">
     <div class="page-head-copy">
       <h1>成绩异议</h1>
-      <p>查看学生提交的成绩反馈，核对后给出处理结果。</p>
+      <p>核查回复会通知学生并留痕。已公布成绩只读，需要改分请走学校更正流程。</p>
     </div>
     <div class="page-actions">
-      <GlassSelect v-model="statusFilter" :options="statusOptions" aria-label="按处理状态筛选" />
-      <button type="button" class="button button--soft" @click="reload"><i class="icon i-arrow-clockwise" aria-hidden="true"></i>刷新</button>
+      <button v-if="course" type="button" class="button button--soft" :disabled="!!replyTarget" @click="course = ''">查看全部课程</button>
+      <label class="search-field"><input v-model="query" :disabled="!!replyTarget" type="search" aria-label="搜索异议" placeholder="姓名、学号或课程"></label>
+      <GlassSelect :disabled="!!replyTarget" v-model="statusFilter" :options="statusOptions" aria-label="按处理状态筛选" />
+      <button type="button" class="button button--soft" :disabled="pending" @click="refreshTickets"><i class="icon i-arrow-clockwise" aria-hidden="true"></i>刷新</button>
     </div>
   </div>
   <p v-if="notice" class="notice" role="status">{{ notice }}</p>
@@ -84,7 +103,7 @@ async function submitReply(appeal) {
       <li v-for="appeal in visible" :key="appeal.id" class="panel appeal-item">
         <header class="appeal-item-head">
           <div>
-            <strong>{{ appeal.studentName }} <small class="mono">{{ appeal.studentNo }}</small></strong>
+            <strong>#{{ appeal.id }} · {{ appeal.studentName }} <small class="mono">{{ appeal.studentNo }}</small></strong>
             <small class="muted">{{ appeal.courseName }} · {{ appeal.courseCode }} · {{ appeal.termName }}</small>
           </div>
           <StatusBadge :label="labels[appeal.status]" :tone="tones[appeal.status]" />
@@ -98,11 +117,11 @@ async function submitReply(appeal) {
 
         <template v-if="replyTarget === appeal.id">
           <div class="appeal-form">
-            <GlassSelect v-model="replyStatus" :options="replyStatusOptions" aria-label="处理结果" />
-            <textarea v-model="replyText" rows="3" maxlength="500" placeholder="填写核对结论或调整说明，学生会收到通知"></textarea>
+            <GlassSelect :disabled="pending" v-model="replyStatus" :options="replyStatusOptions" aria-label="处理结果" />
+            <textarea :disabled="pending" aria-label="教师回复" v-model="replyText" rows="3" maxlength="500" placeholder="填写核查依据和后续建议，学生会收到通知"></textarea>
             <p v-if="errorMessage" class="form-alert" role="alert">{{ errorMessage }}</p>
             <div class="appeal-actions">
-              <button type="button" class="button button--text" @click="replyTarget = null">取消</button>
+              <button type="button" class="button button--text" :disabled="pending" @click="replyTarget = null">取消</button>
               <button type="button" class="button button--dark" :disabled="pending" @click="submitReply(appeal)">
                 {{ pending ? '提交中…' : '保存处理结果' }}
               </button>

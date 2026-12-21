@@ -9,10 +9,11 @@ const action = ref('all')
 const search = ref('')
 const logs = computed(() => data.value || [])
 const actionNames = {
+  APPEAL_HANDLE: '处理成绩异议',
   SHEET_CONFIRM: '确认并公布成绩', MEMBER_REMOVE: '移出课程成员', CLASS_DELETE: '删除班级',
   CLASS_RENAME: '修改班级名称', STUDENT_MOVE_CLASS: '调整学生班级',
 }
-const targetNames = { GRADE_SHEET: '成绩册', COURSE: '课程', CLASS: '班级', STUDENT: '学生' }
+const targetNames = { GRADE_APPEAL: '异议工单', GRADE_SHEET: '成绩册', COURSE: '课程', CLASS: '班级', STUDENT: '学生' }
 const types = computed(() => [...new Set(logs.value.map(item => item.action))])
 const actionOptions = computed(() => [
   { value: 'all', label: '全部操作' },

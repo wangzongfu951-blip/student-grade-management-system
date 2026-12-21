@@ -9,13 +9,13 @@ import org.springframework.stereotype.Repository;
 @Repository
 class GradeAppealRepository {
     record Target(long studentId, long sheetId, Integer score) {}
-    record Appeal(long id, long courseId, String courseName, long studentUserId, String status) {}
+    record Appeal(long id, long courseId, String courseName, long studentUserId, String status, int revision) {}
 
     private static final String VIEW_COLUMNS = """
             SELECT a.id, a.course_id, c.code, c.name, t.name, s.name, s.student_no,
                    a.score, a.reason, a.status, a.reply,
                    DATE_FORMAT(a.created_at, '%Y-%m-%d %H:%i:%s'),
-                   DATE_FORMAT(a.handled_at, '%Y-%m-%d %H:%i:%s')
+                   DATE_FORMAT(a.handled_at, '%Y-%m-%d %H:%i:%s'), a.revision
               FROM grade_appeal a
               JOIN course c ON c.id = a.course_id
               JOIN academic_term t ON t.id = c.term_id
@@ -70,21 +70,29 @@ class GradeAppealRepository {
             (rs, row) -> view(rs), appealId).stream().findFirst();
     }
 
-    Optional<Appeal> find(long appealId) {        return jdbc.query("""
-            SELECT a.id, a.course_id, c.name, s.user_id, a.status
+    Optional<Appeal> find(long appealId) {
+        return jdbc.query("""
+            SELECT a.id, a.course_id, c.name, s.user_id, a.status, a.revision
               FROM grade_appeal a
               JOIN course c ON c.id = a.course_id
               JOIN student s ON s.id = a.student_id
              WHERE a.id = ?
             """, (rs, row) -> new Appeal(rs.getLong(1), rs.getLong(2), rs.getString(3),
-            rs.getLong(4), rs.getString(5)), appealId).stream().findFirst();
+            rs.getLong(4), rs.getString(5), rs.getInt(6)), appealId).stream().findFirst();
     }
 
-    void handle(long appealId, String status, String reply, long handlerId) {
+    boolean handle(Appeal appeal, String status, String reply, long handlerId) {
+        int updated = jdbc.update("""
+            UPDATE grade_appeal SET status = ?, reply = ?, handled_by = ?, handled_at = CURRENT_TIMESTAMP,
+                                    revision = revision + 1
+             WHERE id = ? AND revision = ? AND status IN ('PENDING','PROCESSING')
+            """, status, reply, handlerId, appeal.id(), appeal.revision());
+        if (updated != 1) return false;
         jdbc.update("""
-            UPDATE grade_appeal SET status = ?, reply = ?, handled_by = ?, handled_at = CURRENT_TIMESTAMP
-             WHERE id = ?
-            """, status, reply, handlerId, appealId);
+            INSERT INTO audit_log (actor_user_id, action, target_type, target_id, detail)
+            VALUES (?, 'APPEAL_HANDLE', 'GRADE_APPEAL', ?, JSON_OBJECT('from', ?, 'to', ?, 'revision', ?))
+            """, handlerId, appeal.id(), appeal.status(), status, appeal.revision() + 1);
+        return true;
     }
 
     private static Object[] args(Object... values) {
@@ -95,6 +103,6 @@ class GradeAppealRepository {
         return new GradeAppealService.AppealView(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4),
             rs.getString(5), rs.getString(6), rs.getString(7),
             rs.getObject(8) == null ? null : rs.getInt(8), rs.getString(9), rs.getString(10),
-            rs.getString(11), rs.getString(12), rs.getString(13));
+            rs.getString(11), rs.getString(12), rs.getString(13), rs.getInt(14));
     }
 }

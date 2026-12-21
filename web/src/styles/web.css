@@ -53,3 +53,24 @@
     justify-content: space-between;
   }
 }
+.inbox-link, .role-chip { display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border:1px solid #ffffff96; border-radius: 18px; background:#f8fbf5ef; color:#23433e; font-size:13px; }
+.inbox-link:hover { background:#e1eee0; }
+.role-chip { max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.score-explain { margin-top:10px; padding:10px; border-radius:10px; background:#e9f0e8; font-size:13px; overflow-wrap:anywhere; }
+.score-explain summary { cursor:pointer; color:#23433e; font-weight:600; }
+.score-explain p { margin-top:7px; }
+:where(button, a, input, textarea, [tabindex], summary):focus-visible { outline: 2px solid #186651; outline-offset: 3px; }
+:where(button, a, input, textarea, [tabindex], summary) { scroll-margin-block: 72px 16px; }
+.dialog-body { min-width:0; grid-template-columns:minmax(0,1fr); }
+dialog { max-height: min(88dvh, 860px); overflow-y:auto; }
+dialog .dialog-footer { position:sticky; bottom:0; background:#f9fbf6; z-index:2; }
+.notification-filters .segmented, .page-actions, .analysis-filterbar .segmented { flex-wrap:wrap; }
+@media (max-width:720px) {
+  .role-chip { display:none; }
+  .inbox-link { padding:6px 9px; white-space:nowrap; }
+  .segmented, .page-head, .panel-heading, .notification-filters { flex-wrap:wrap; }
+  .button, .icon-button, .segmented button { min-height:40px; }
+  .page-actions, .search-field, .page-actions > *, .toolbar > * { max-width:100%; }
+  input:not([type="checkbox"]), textarea { font-size:16px; }
+  .dialog-footer .button { flex:1 1 auto; }
+}

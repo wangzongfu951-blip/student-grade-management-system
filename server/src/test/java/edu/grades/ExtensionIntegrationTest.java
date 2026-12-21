@@ -125,16 +125,56 @@ class ExtensionIntegrationTest {
         long appealId = teacherList.get(0).path("id").asLong();
 
         mvc.perform(patch("/api/appeals/{id}", appealId).cookie(teacher).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"status\":\"RESOLVED\",\"reply\":\"已核对平时分，总成绩调整为 82 分\"}"))
+                .content("{\"status\":\"RESOLVED\",\"reply\":\"已核对平时分，如需更正请提交学院复核\"}"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("RESOLVED"));
 
         JsonNode mine = read(get("/api/student/appeals").cookie(student));
         assertThat(mine.get(0).path("status").asText()).isEqualTo("RESOLVED");
-        assertThat(mine.get(0).path("reply").asText()).contains("82");
+        assertThat(mine.get(0).path("reply").asText()).contains("学院复核");
+        assertThat(mine.get(0).path("revision").asInt()).isEqualTo(1);
+        mvc.perform(get("/api/student/courses/{id}/grade", courseId).cookie(student))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.score").value(75));
         mvc.perform(get("/api/notifications").cookie(student))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].category").value("GRADE_APPEAL"));
+    }
+
+    @Test
+    void appealNotifiesOwnerAndRejectsStaleRepliesWithoutChangingConfirmedGrade() throws Exception {
+        Cookie teacher = login("T1001", "123456");
+        Cookie student = login("24068240101", "240101");
+        long courseId = courseId(teacher, "CS203");
+        JsonNode ticket = read(post("/api/student/appeals").cookie(student)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json.writeValueAsBytes(Map.of("courseId", courseId, "reason", "请核对卷面分与平时分"))));
+        long id = ticket.path("id").asLong();
+        assertThat(ticket.path("revision").asInt(-1)).isZero();
+        mvc.perform(get("/api/notifications").cookie(teacher))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].category").value("GRADE_APPEAL"))
+            .andExpect(jsonPath("$[0].courseId").value((int) courseId));
+        String processing = json.writeValueAsString(Map.of("status", "PROCESSING", "expectedRevision", 0));
+        JsonNode first = read(patch("/api/appeals/{id}", id).cookie(teacher)
+            .contentType(MediaType.APPLICATION_JSON).content(processing));
+        assertThat(first.path("revision").asInt()).isEqualTo(1);
+        mvc.perform(patch("/api/appeals/{id}", id).cookie(teacher)
+                .contentType(MediaType.APPLICATION_JSON).content(processing))
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("APPEAL_VERSION_CONFLICT"));
+        String resolved = json.writeValueAsString(Map.of("status", "RESOLVED", "expectedRevision", 1,
+            "reply", "已核查成绩构成，详见原成绩单"));
+        mvc.perform(patch("/api/appeals/{id}", id).cookie(login("T1002", "123456"))
+                .contentType(MediaType.APPLICATION_JSON).content(resolved))
+            .andExpect(status().isForbidden());
+        mvc.perform(patch("/api/appeals/{id}", id).cookie(teacher)
+                .contentType(MediaType.APPLICATION_JSON).content(resolved))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.revision").value(2));
+        mvc.perform(patch("/api/appeals/{id}", id).cookie(teacher)
+                .contentType(MediaType.APPLICATION_JSON).content(resolved))
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("APPEAL_CLOSED"));
+        mvc.perform(get("/api/teacher/audit-logs").cookie(teacher))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].action").value("APPEAL_HANDLE"));
+        mvc.perform(get("/api/student/courses/{id}/grade", courseId).cookie(student))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.score").value(88));
     }
 
     private void publishAll(Cookie teacher, long courseId, long classId) throws Exception {

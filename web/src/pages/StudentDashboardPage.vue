@@ -1,5 +1,6 @@
 <script setup>
-import { computed, ref } from 'vue'
+import TermProjection from '../components/TermProjection.vue'
+import { computed, ref, watch } from 'vue'
 import RequestState from '../components/RequestState.vue'
 import ScoreDistributionChart from '../components/ScoreDistributionChart.vue'
 import StatusBadge from '../components/StatusBadge.vue'
@@ -16,6 +17,7 @@ const overviewResource = useResource(() => `/student/overview${query.value}`)
 const overview = computed(() => overviewResource.data.value)
 const exporting = ref(false)
 const notice = ref('')
+watch(termId, () => { notice.value = '' })
 const courses = computed(() => data.value || [])
 const published = computed(() => courses.value.filter(item => item.published && Number.isInteger(item.score)))
 const pending = computed(() => courses.value.filter(item => !item.published))
@@ -37,6 +39,7 @@ const insight = computed(() => {
   if (!published.value.length) return { title: '等待成绩公布', text: '当前还没有可分析的成绩，公布后这里会生成个人学习概况。' }
   if (focus.value.score < 60) return { title: `优先巩固《${focus.value.name}》`, text: `该课程当前为 ${focus.value.score} 分，建议先核对知识薄弱环节；其他已公布课程保持正常复习节奏。` }
   if (best.value.score >= 90) return { title: `保持《${best.value.name}》的优势`, text: `该课程取得 ${best.value.score} 分。当前已公布成绩全部及格，可继续关注待公布课程。` }
+  if (average.value == null) return { title: '已公布成绩', text: '可在下方逐门核对成绩与学分。' }
   return { title: '成绩整体稳定', text: `当前平均 ${average.value} 分，可重点关注《${focus.value.name}》并继续保持其他课程的学习状态。` }
 })
 function makeupText(value) {
@@ -48,7 +51,8 @@ async function exportTranscript() {
   if (exporting.value) return
   exporting.value = true
   notice.value = ''
-  try { await downloadCsv('/student/grades/export', '个人成绩单.csv'); notice.value = '个人成绩单已导出，仅包含已公布成绩。' }
+  try { await downloadCsv('/student/grades/export' + query.value, termId.value ? '个人成绩单-' + courses.value[0].termName + '.csv' : '个人成绩单-全部学期.csv')
+    notice.value = '已导出所选范围的已公布成绩，不包含试算值。' }
   catch (error) { notice.value = error.message || '导出失败，请稍后重试。' }
   finally { exporting.value = false }
 }
@@ -69,11 +73,12 @@ async function exportTranscript() {
         </div>
       </div>
     </div>
-    <div class="page-actions"><TermSelect v-model="termId" /><RouterLink class="button button--soft" :to="{ name: 'student-courses' }">全部成绩</RouterLink><button class="button button--dark" type="button" :disabled="exporting || !published.length" @click="exportTranscript"><i class="icon i-floppy-disk"></i>{{ exporting ? '正在导出…' : '导出个人成绩单' }}</button></div>
+    <div class="page-actions"><TermSelect v-model="termId" :disabled="exporting" /><RouterLink class="button button--soft" :to="{ name: 'student-courses', query: { termId: termId || undefined } }">课程与成绩</RouterLink><button class="button button--dark" type="button" :disabled="exporting || !published.length" @click="exportTranscript"><i class="icon i-floppy-disk"></i>{{ exporting ? '正在导出…' : '导出个人成绩单' }}</button></div>
   </div>
   <p v-if="notice" class="student-notice" role="status">{{ notice }}</p>
   <RequestState v-if="status !== 'ready'" :status="status" :message="message" @retry="reload" />
-  <section v-else-if="!courses.length" class="panel problem-panel"><span class="problem-icon"><i class="icon i-tray"></i></span><h2>暂未加入课程</h2><p>加入课程后，这里会展示个人学习数据。</p></section>
+  <section v-else-if="!courses.length" class="panel problem-panel"><span class="problem-icon"><i class="icon i-tray"></i></span><h2>{{ termId ? '本学期没有课程' : '暂未加入课程' }}</h2><p>{{ termId ? '可切换到其他学期查看。' : '请联系任课教师核对课程名单。' }}</p>
+    <button v-if="termId" class="button button--soft" @click="termId = ''">查看全部学期</button></section>
   <template v-else>
     <p v-if="overviewResource.status.value === 'error'" class="form-alert" role="alert">{{ overviewResource.message.value }} <button type="button" class="button button--text" @click="overviewResource.reload">重试</button></p>
     <dl class="student-metrics"><div v-for="[label, value, suffix] in metrics" :key="label" class="panel"><dt>{{ label }}</dt><dd class="mono">{{ value }}<small>{{ suffix }}</small></dd></div></dl>
@@ -81,18 +86,20 @@ async function exportTranscript() {
     <div class="student-dashboard-grid">
       <section class="olive-card student-overview-hero">
         <header><h2>个人学业画像</h2><StatusBadge :label="published.length ? '数据已更新' : '等待公布'" tone="green" /></header>
-        <div class="student-average"><strong class="mono">{{ average ?? '—' }}</strong><span>当前平均分</span></div>
+        <div class="student-average"><strong class="mono">{{ average ?? '—' }}</strong><span>加权平均分</span></div>
         <div class="student-passbar"><progress class="progress progress--light" :value="passCount" :max="published.length || 1"></progress><span>{{ passCount }}/{{ published.length }} 门及格</span></div>
         <div class="student-insight"><i class="icon i-notebook"></i><div><strong>{{ insight.title }}</strong><p>{{ insight.text }}</p></div></div>
       </section>
       <section class="panel student-distribution"><div class="panel-heading"><div><h2>成绩结构</h2><p>只统计已公布成绩</p></div><span class="badge">{{ published.length }} 门</span></div><ScoreDistributionChart :items="distribution" compact /></section>
     </div>
 
+    <TermProjection :key="termId" :courses="courses" />
+
     <div class="student-learning-grid">
       <section class="panel table-panel">
         <div class="panel-heading section-heading"><div><h2>课程表现</h2><p>点击课程查看成绩与公布时间</p></div><span class="muted">{{ courses.length }} 门</span></div>
         <div class="table-wrap"><table><thead><tr><th>课程</th><th>成绩</th><th>学习状态</th><th>操作</th></tr></thead><tbody>
-          <tr v-for="course in courses" :key="course.courseId"><td><div class="student-course-name"><strong>{{ course.name }}</strong><small>{{ course.code }} · {{ course.teacherName }} · {{ course.credits }} 学分</small></div></td><td><strong v-if="course.published && course.score != null" class="mono student-course-score" :class="{ 'danger-text': course.score < 60 }">{{ course.score }}</strong><span v-else class="muted">待公布</span></td><td><StatusBadge :label="!course.published ? '待公布' : course.score < 60 ? '需巩固' : course.score >= 90 ? '优势课程' : '正常'" :tone="!course.published ? 'neutral' : course.score < 60 ? 'red' : 'green'" /></td><td><RouterLink class="button button--text" :to="{ name: 'student-grade', params: { courseId: course.courseId } }">查看<i class="icon i-arrow-right"></i></RouterLink></td></tr>
+          <tr v-for="course in courses" :key="course.courseId"><td><div class="student-course-name"><strong>{{ course.name }}</strong><small>{{ course.code }} · {{ course.teacherName }} · {{ course.credits }} 学分</small></div></td><td><strong v-if="course.published && course.score != null" class="mono student-course-score" :class="{ 'danger-text': course.score < 60 }">{{ course.score }}</strong><span v-else class="muted">待公布</span></td><td><StatusBadge :label="!course.published ? '待公布' : course.score < 60 ? '需巩固' : course.score >= 90 ? '优势课程' : '正常'" :tone="!course.published ? 'neutral' : course.score < 60 ? 'red' : 'green'" /></td><td><RouterLink class="button button--text" :to="{ name: 'student-grade', params: { courseId: course.courseId }, query: { termId: termId || undefined } }">查看<i class="icon i-arrow-right"></i></RouterLink></td></tr>
         </tbody></table></div>
       </section>
       <aside class="panel pending-panel"><div class="panel-heading section-heading"><div><h2>待公布课程</h2><p>成绩确认后会自动显示</p></div><span class="badge badge--amber">{{ pending.length }}</span></div><ul v-if="pending.length"><li v-for="course in pending" :key="course.courseId"><span class="pending-icon"><i class="icon i-clock"></i></span><div><strong>{{ course.name }}</strong><small>{{ course.teacherName }}</small></div></li></ul><div v-else class="chart-empty"><i class="icon i-check-circle"></i><p>全部课程成绩均已公布</p></div><div class="transcript-note"><i class="icon i-info"></i><p>个人成绩单使用 UTF-8 CSV 格式，可直接用 Excel 打开，不包含未公布成绩。</p></div></aside>

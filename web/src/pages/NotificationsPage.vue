@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
 import RequestState from '../components/RequestState.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import { api } from '../api'
@@ -8,12 +8,13 @@ import { useResource } from '../use-resource'
 import { useSession } from '../session'
 
 const session = useSession()
+const refreshInbox = inject('refreshNotifications', () => {})
 const { data, status, message, reload } = useResource(() => '/notifications')
 const { run, pending, message: actionMessage } = useApiAction()
 const category = ref('all')
 const unreadOnly = ref(false)
 const notice = ref('')
-const filters = [['all', '全部通知'], ['GRADE_FAILED', '成绩预警'], ['COURSE_NOTICE', '课程通知']]
+const filters = [['all', '全部通知'], ['GRADE_FAILED', '成绩预警'], ['COURSE_NOTICE', '课程通知'], ['GRADE_APPEAL', '成绩异议']]
 const notifications = computed(() => Array.isArray(data.value) ? data.value : [])
 const unreadCount = computed(() => notifications.value.filter(item => !item.readAt).length)
 const visible = computed(() => notifications.value.filter(item => (
@@ -23,7 +24,13 @@ const targetRoute = computed(() => ({ name: session.user?.role === 'STUDENT' ? '
 const targetLabel = computed(() => session.user?.role === 'STUDENT' ? '查看我的成绩' : '查看我的授课')
 
 function categoryName(value) {
-  return value === 'GRADE_FAILED' ? '成绩预警' : '课程通知'
+  return filters.find(([category]) => category === value)?.[1] || '系统通知'
+}
+
+function destination(item) {
+  if (session.user.role === 'STUDENT') return { name: 'student-grade', params: { courseId: item.courseId } }
+  if (item.category === 'GRADE_APPEAL') return { name: 'appeals', query: { courseId: item.courseId } }
+  return { name: 'analytics', query: { courseId: item.courseId } }
 }
 
 function clearFilters() {
@@ -34,13 +41,16 @@ function clearFilters() {
 function refresh() {
   notice.value = ''
   reload()
+  refreshInbox()
 }
 
 async function markRead(item) {
   if (item.readAt || pending.value) return
   notice.value = ''
   const response = await run(() => api.patch(`/notifications/${item.id}/read`))
-  if (response) item.readAt = new Date().toISOString()
+  if (!response) return
+  data.value = notifications.value.map(row => row.id === item.id ? { ...row, readAt: new Date().toISOString() } : row)
+  refreshInbox()
 }
 
 async function markAllRead() {
@@ -49,14 +59,15 @@ async function markAllRead() {
   const response = await run(() => api.post('/notifications/read-all'))
   if (!response) return
   const readAt = new Date().toISOString()
-  notifications.value.forEach(item => { if (!item.readAt) item.readAt = readAt })
+  data.value = notifications.value.map(item => item.readAt ? item : { ...item, readAt })
+  refreshInbox()
   notice.value = '全部通知已标为已读。'
 }
 </script>
 
 <template>
   <div class="page-head">
-    <div class="page-head-copy"><h1>通知中心</h1><p>查看课程公告、成绩预警与补考安排。</p></div>
+    <div class="page-head-copy"><h1>通知中心</h1><p>查看课程公告、成绩异议、预警与补考安排。</p></div>
     <div class="page-actions">
       <RouterLink class="button button--soft" :to="targetRoute">{{ targetLabel }}<i class="icon i-arrow-right" aria-hidden="true"></i></RouterLink>
       <button class="button button--soft" type="button" @click="refresh"><i class="icon i-arrow-clockwise" aria-hidden="true"></i>刷新</button>
@@ -101,6 +112,9 @@ async function markAllRead() {
             <span v-if="item.courseName">{{ item.courseName }}</span>
             <span v-if="item.category === 'GRADE_FAILED'">{{ item.makeupAt ? `补考时间：${item.makeupAt}` : '补考时间待学院安排' }}</span>
             <span>{{ item.createdAt }}</span>
+            <RouterLink v-if="item.courseId" class="button button--text" :to="destination(item)">
+              {{ session.user.role === 'STUDENT' ? '查看课程与成绩' : item.category === 'GRADE_APPEAL' ? '查看异议' : '查看分析' }} →
+            </RouterLink>
           </div>
         </div>
         <div class="notification-action">

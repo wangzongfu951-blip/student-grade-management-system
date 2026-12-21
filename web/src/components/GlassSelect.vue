@@ -1,7 +1,6 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, useId, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
-let sequence = 0
 
 const props = defineProps({
   modelValue: { type: [String, Number], default: '' },
@@ -19,8 +18,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue', 'change'])
 
-sequence += 1
-const listId = `glass-select-list-${sequence}`
+const listId = `glass-select-list-${useId()}`
 const trigger = ref(null)
 const panel = ref(null)
 const open = ref(false)

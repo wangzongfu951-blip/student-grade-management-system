@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class GradeAppealService {
     public record AppealView(long id, long courseId, String courseCode, String courseName, String termName,
                              String studentName, String studentNo, Integer score, String reason, String status,
-                             String reply, String createdAt, String handledAt) {}
+                             String reply, String createdAt, String handledAt, int revision) {}
 
     private static final Set<String> HANDLED_STATUSES = Set.of("PROCESSING", "RESOLVED", "REJECTED");
 
@@ -55,6 +55,7 @@ public class GradeAppealService {
         } catch (DuplicateKeyException duplicate) {
             throw new ApiException(HttpStatus.CONFLICT, "APPEAL_DUPLICATE", "该课程已有未结案的异议");
         }
+        notifications.notifyNewAppeal(courseId, appealId);
         return appeals.view(appealId).orElseThrow(GradeAppealService::notFound);
     }
 
@@ -93,7 +94,15 @@ public class GradeAppealService {
         if (!"PROCESSING".equals(status) && reply == null) {
             throw validation("reply", "处理结果必须填写回复说明");
         }
-        appeals.handle(appealId, status, reply, actor.id());
+        JsonNode expected = request.get("expectedRevision");
+        if (expected != null && (!expected.isIntegralNumber() || !expected.canConvertToInt() || expected.intValue() < 0)) {
+            throw validation("expectedRevision", "工单版本须为非负整数");
+        }
+        // 兼容旧客户端的首次提交。再次处理必须基于读取到的版本。
+        int revision = expected == null ? 0 : expected.intValue();
+        if (revision != appeal.revision() || !appeals.handle(appeal, status, reply, actor.id())) {
+            throw new ApiException(HttpStatus.CONFLICT, "APPEAL_VERSION_CONFLICT", "工单已更新，请刷新核对后再提交");
+        }
         notifications.sendAppealResult(appeal.studentUserId(), appeal.courseId(),
             statusLabel(status), replyContent(appeal.courseName(), status, reply));
         return appeals.view(appealId).orElseThrow(GradeAppealService::notFound);
@@ -102,7 +111,7 @@ public class GradeAppealService {
     private static String statusLabel(String status) {
         return switch (status) {
             case "PROCESSING" -> "成绩异议正在处理";
-            case "RESOLVED" -> "成绩异议已处理";
+            case "RESOLVED" -> "成绩异议已核查";
             default -> "成绩异议结果已反馈";
         };
     }
@@ -112,7 +121,7 @@ public class GradeAppealService {
         String tail = reply == null ? "，教师正在核对成绩，请耐心等待。" : "处理说明：" + reply;
         return switch (status) {
             case "PROCESSING" -> head + "已受理" + tail;
-            case "RESOLVED" -> head + "已完成调整" + tail;
+            case "RESOLVED" -> head + "已核查，成绩册仍为原公布分数。确需更正请按学校流程办理。" + tail;
             default -> head + "经核对维持原成绩" + tail;
         };
     }

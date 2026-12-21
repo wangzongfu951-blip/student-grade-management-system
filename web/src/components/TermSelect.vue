@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import GlassSelect from './GlassSelect.vue'
 import { useResource } from '../use-resource'
 
-const props = defineProps({ modelValue: { type: [String, Number], default: '' }, allLabel: { type: String, default: '全部学期' } })
+const props = defineProps({ disabled: Boolean, modelValue: { type: [String, Number], default: '' }, allLabel: { type: String, default: '全部学期' } })
 const emit = defineEmits(['update:modelValue'])
 const { data: terms, status, reload } = useResource(() => '/terms')
 const options = computed(() => [
@@ -14,7 +14,7 @@ const options = computed(() => [
 
 <template>
   <span class="term-select">
-    <GlassSelect :model-value="props.modelValue" :options="options" :loading="status === 'loading'"
+    <GlassSelect :disabled="disabled" :model-value="props.modelValue" :options="options" :loading="status === 'loading'"
                  aria-label="选择学期" @update:model-value="emit('update:modelValue', $event)" />
     <button v-if="status === 'error'" type="button" class="button button--text" @click="reload">重试</button>
   </span>

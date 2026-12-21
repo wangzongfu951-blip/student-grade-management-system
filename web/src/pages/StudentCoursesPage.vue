@@ -1,5 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { useUnsaved } from '../use-unsaved'
+import { parts } from '../grade-policy'
 import { useRoute } from 'vue-router'
 import { api } from '../api'
 import GlassSelect from '../components/GlassSelect.vue'
@@ -12,7 +14,7 @@ import { useSession } from '../session'
 
 const route = useRoute()
 const session = useSession()
-const termId = ref('')
+const termId = ref(/^\d+$/.test(route.query.termId) ? route.query.termId : '')
 // 选中课程只在页内切换，不再触发路由跳转；带 courseId 进入时作为初始选中项。
 const activeCourseId = ref(route.params.courseId ? String(route.params.courseId) : '')
 const { data, status, message, reload } = useResource(() => `/student/courses${termId.value ? `?termId=${termId.value}` : ''}`)
@@ -26,20 +28,21 @@ const appealReason = ref('')
 const appealOpen = ref(false)
 const appealNotice = ref('')
 const { run: submitAppealRequest, pending: appealPending, message: appealError } = useApiAction()
-const { data: appeals, reload: reloadAppeals } = useResource(() => '/student/appeals')
+const { data: appeals, status: appealStatus, reload: reloadAppeals } = useResource(() => '/student/appeals')
 const { data: overview } = useResource(() => '/student/overview')
 const filters = [['all', '全部课程'], ['published', '已公布'], ['unpublished', '未公布']]
 const ticks = [0, 20, 40, 60, 80, 100]
 const zeroReasonLabels = { ABSENT: '旷课', LEAVE: '缺勤', EARLY_LEAVE: '早退', OTHER: '其他原因' }
-const appealLabels = { PENDING: '待处理', PROCESSING: '处理中', RESOLVED: '已调整', REJECTED: '维持原成绩' }
+const appealLabels = { PENDING: '待处理', PROCESSING: '处理中', RESOLVED: '已核查', REJECTED: '维持原成绩' }
 const appealTones = { PENDING: 'amber', PROCESSING: 'amber', RESOLVED: 'green', REJECTED: 'neutral' }
 const appealFilterOptions = [
   { value: 'all', label: '全部状态' },
   { value: 'PENDING', label: '待处理' },
   { value: 'PROCESSING', label: '处理中' },
-  { value: 'RESOLVED', label: '已调整' },
+  { value: 'RESOLVED', label: '已核查' },
   { value: 'REJECTED', label: '维持原成绩' },
 ]
+useUnsaved(computed(() => appealOpen.value && !!appealReason.value.trim()), appealPending, '异议尚未提交，确定离开吗？')
 const courses = computed(() => data.value || [])
 const published = computed(() => courses.value.filter(course => course.published).length)
 const hasScore = course => course.published && Number.isInteger(course.score)
@@ -53,7 +56,8 @@ const plotted = computed(() => visible.value.filter(hasScore))
 const isSelected = course => String(course.courseId) === activeCourseId.value
 
 function selectCourse(course) {
-  if (isSelected(course)) return
+  if (isSelected(course) || appealPending.value) return
+  if (appealOpen.value && appealReason.value.trim() && !window.confirm('异议尚未提交，确定切换课程吗？')) return
   activeCourseId.value = String(course.courseId)
   appealOpen.value = false
   appealReason.value = ''
@@ -85,11 +89,27 @@ function componentText(course) {
     .map(([label, value]) => `${label} ${value}`).join(' · ')
 }
 
+function explain(grade) {
+  const used = parts.filter(p => Number.isInteger(grade[p.key + 'Score']))
+  if (!used.length) return '教师直接录入总分，未提供分项。'
+  const weight = used.reduce((sum, p) => sum + p.weight, 0)
+  const terms = used.map(p => grade[p.key + 'Score'] + ' × ' + p.weight).join(' + ')
+  return '（' + terms + '）÷ ' + weight + ' ≈ ' + grade.score + ' 分。按已录入分项的权重折算并四舍五入。'
+}
+watch(termId, () => {
+  activeCourseId.value = ''
+  appealOpen.value = false
+  appealReason.value = ''
+  appealNotice.value = ''
+  clearFilters()
+})
 const appealList = computed(() => appeals.value || [])
 const selectedAppeal = computed(() => activeCourseId.value
   ? appealList.value.find(item => String(item.courseId) === activeCourseId.value) || null
   : null)
-const visibleAppeals = computed(() => appealList.value.filter(item => appealFilter.value === 'all' || item.status === appealFilter.value))
+const visibleAppeals = computed(() => appealList.value.filter(item =>
+  (!termId.value || courses.value.some(c => c.courseId === item.courseId))
+  && (appealFilter.value === 'all' || item.status === appealFilter.value)))
 
 watch(() => route.params.courseId, value => {
   if (value) activeCourseId.value = String(value)
@@ -131,7 +151,7 @@ async function submitAppeal() {
         </div>
       </div>
     </div>
-    <div class="page-actions"><TermSelect v-model="termId" /><label v-if="courses.length" class="search-field student-search">
+    <div class="page-actions"><TermSelect v-model="termId" :disabled="appealPending || (appealOpen && !!appealReason.trim())" /><label v-if="courses.length" class="search-field student-search">
       <i class="icon i-magnifying-glass" aria-hidden="true"></i>
       <input v-model="search" type="search" placeholder="课程名称或代码" aria-label="搜索课程名称或代码">
     </label></div>
@@ -139,7 +159,8 @@ async function submitAppeal() {
   <RequestState v-if="status !== 'ready'" :status="status" :message="message" @retry="reload" />
   <section v-else-if="!courses.length" class="panel problem-panel">
     <span class="problem-icon"><i class="icon i-tray" aria-hidden="true"></i></span>
-    <h2>暂未加入课程</h2><p>加入课程后可在这里查看成绩。</p>
+    <h2>{{ termId ? '本学期没有课程' : '暂未加入课程' }}</h2><p>{{ termId ? '请尝试其他学期。' : '请联系任课教师核对课程名单。' }}</p>
+    <button v-if="termId" class="button button--soft" @click="termId = ''">查看全部学期</button>
   </section>
   <template v-else>
     <div class="segmented" role="group" aria-label="成绩公布状态">
@@ -203,6 +224,11 @@ async function submitAppeal() {
               <div><dt>其他</dt><dd class="mono">{{ grade.otherScore ?? '—' }}</dd></div>
               <div><dt>绩点</dt><dd class="mono">{{ grade.gradePoint ?? '—' }}</dd></div>
             </dl>
+            <details class="score-explain" v-if="hasScore(grade)">
+              <summary>查看总分怎么算</summary>
+              <p>{{ explain(grade) }}</p>
+              <p>平时 30% · 考勤 10% · 期末 50% · 其他 10%。未录入的分项不计权重。</p>
+            </details>
             <div class="selected-meta">
               <small v-if="grade.confirmedAt">公布于 {{ confirmedTime(grade.confirmedAt) }}</small>
               <small v-if="grade.score === 0 && grade.zeroReason" class="danger-text">0 分原因：{{ zeroReasonLabels[grade.zeroReason] }}</small>
@@ -215,26 +241,34 @@ async function submitAppeal() {
             <button v-if="gradeStatus === 'error'" class="button button--soft" type="button" @click="reloadGrade">重试</button>
           </div>
           <div v-if="gradeStatus === 'ready' && grade.published && Number.isInteger(grade.score)" class="appeal-card">
-            <template v-if="selectedAppeal">
+            <p v-if="appealStatus === 'loading'" role="status">正在读取工单…</p>
+            <button v-else-if="appealStatus !== 'ready'" class="button button--soft" @click="reloadAppeals">重试读取异议</button>
+            <template v-else-if="selectedAppeal && !appealOpen">
               <div class="appeal-head">
                 <strong>成绩异议</strong>
                 <StatusBadge :label="appealLabels[selectedAppeal.status]" :tone="appealTones[selectedAppeal.status]" />
               </div>
               <p class="appeal-text">{{ selectedAppeal.reason }}</p>
               <p v-if="selectedAppeal.reply" class="appeal-reply"><strong>教师回复</strong>{{ selectedAppeal.reply }}</p>
-              <small class="muted">提交于 {{ selectedAppeal.createdAt }}</small>
+              <small class="muted">工单 #{{ selectedAppeal.id }} · 提交于 {{ selectedAppeal.createdAt }}</small>
+              <p v-if="selectedAppeal.handledAt" class="muted">反馈于 {{ selectedAppeal.handledAt }}</p>
+              <template v-if="['RESOLVED', 'REJECTED'].includes(selectedAppeal.status)">
+                <p>工单已结案，原公布成绩仍有效。需要更正请按学校流程办理。</p>
+                <button class="button button--text" type="button" @click="appealOpen = true">有新依据，重新提交</button>
+              </template>
             </template>
             <button v-else-if="!appealOpen" type="button" class="button button--soft" @click="appealOpen = true">
               <i class="icon i-note-pencil" aria-hidden="true"></i>成绩有异议
             </button>
             <form v-else class="appeal-form" @submit.prevent="submitAppeal">
               <label :for="`appeal-${grade.courseId}`">异议说明</label>
-              <textarea :id="`appeal-${grade.courseId}`" v-model="appealReason" rows="4" maxlength="500" required
+              <small class="muted">请写明需要核对的分项和依据。{{ appealReason.trim().length }} / 500 字，至少 5 字。</small>
+              <textarea :disabled="appealPending" :id="`appeal-${grade.courseId}`" v-model="appealReason" rows="4" maxlength="500" required
                         placeholder="例如：平时分与卷面分合计有误，请老师核对"></textarea>
               <p v-if="appealError" class="form-alert" role="alert">{{ appealError }}</p>
               <div class="appeal-actions">
-                <button type="button" class="button button--text" @click="appealOpen = false">取消</button>
-                <button type="submit" class="button button--dark" :disabled="appealPending">
+                <button type="button" class="button button--text" :disabled="appealPending" @click="appealOpen = false; appealReason = ''">取消</button>
+                <button type="submit" class="button button--dark" :disabled="appealPending || appealReason.trim().length < 5">
                   {{ appealPending ? '提交中…' : '提交异议' }}
                 </button>
               </div>

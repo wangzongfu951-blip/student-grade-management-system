@@ -48,8 +48,9 @@ public class GradeAnalyticsController {
     }
 
     @GetMapping("/student/grades/export")
-    public ResponseEntity<byte[]> exportStudent(Actor actor) {
-        return csv("my-transcript.csv", analytics.studentCsv(actor));
+    public ResponseEntity<byte[]> exportStudent(Actor actor,
+            @RequestParam(name = "termId", required = false) String termId) {
+        return csv("my-transcript.csv", analytics.studentCsv(actor, termId));
     }
 
     private static ResponseEntity<byte[]> csv(String filename, byte[] content) {

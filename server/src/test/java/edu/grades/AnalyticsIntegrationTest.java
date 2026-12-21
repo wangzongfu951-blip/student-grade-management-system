@@ -83,6 +83,21 @@ class AnalyticsIntegrationTest {
     }
 
     @Test
+    void transcriptHonorsSelectedTermAndExcludesDrafts() throws Exception {
+        Cookie student = login("24068240101", "240101");
+        long termId = jdbc.queryForObject("SELECT term_id FROM course WHERE code = 'CS203'", Long.class);
+        var response = mvc.perform(get("/api/student/grades/export").cookie(student)
+                .param("termId", Long.toString(termId)))
+            .andExpect(status().isOk()).andReturn().getResponse();
+        assertThat(text(response.getContentAsByteArray())).contains("编译原理")
+            .doesNotContain("Java 程序设计", "数据结构");
+        mvc.perform(get("/api/student/grades/export").cookie(student).param("termId", "bad"))
+            .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/student/grades/export").cookie(login("T1001", "123456")))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
     void auditLogsCannotBeReadByStudents() throws Exception {
         mvc.perform(get("/api/teacher/audit-logs").cookie(login("T1001", "123456")))
             .andExpect(status().isOk());

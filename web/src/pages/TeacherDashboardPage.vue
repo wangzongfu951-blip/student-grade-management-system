@@ -19,6 +19,7 @@ const metrics = computed(() => overview.value ? [
   { label: '平均成绩', value: format(overview.value.average), suffix: overview.value.average == null ? '' : '分', icon: 'i-chart-bar' },
 ] : [])
 const actionNames = {
+  APPEAL_HANDLE: '处理成绩异议',
   SHEET_CONFIRM: '确认并公布成绩', MEMBER_REMOVE: '移出课程成员', CLASS_DELETE: '删除班级',
   CLASS_RENAME: '修改班级名称', STUDENT_MOVE_CLASS: '调整学生班级',
 }

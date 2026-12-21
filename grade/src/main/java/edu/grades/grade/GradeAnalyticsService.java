@@ -112,10 +112,10 @@ public class GradeAnalyticsService {
         return withBom(csv);
     }
 
-    public byte[] studentCsv(Actor actor) {
+    public byte[] studentCsv(Actor actor, String rawTermId) {
         actor.requireRole("STUDENT");
         StringBuilder csv = new StringBuilder("学期,课程代码,课程名称,任课教师,学分,成绩,单科绩点,获得学分,是否及格,补考时间,公布时间\r\n");
-        for (StudentGradeRow row : repository.studentGrades(actor.id(), null)) {
+        for (StudentGradeRow row : repository.studentGrades(actor.id(), termId(rawTermId))) {
             Integer score = score(row.score());
             append(csv, row.termName(), row.courseCode(), row.courseName(), row.teacherName(), row.credits(), score,
                 score == null ? null : AcademicMetrics.gradePoint(score), score != null && score >= 60 ? row.credits() : BigDecimal.ZERO,
