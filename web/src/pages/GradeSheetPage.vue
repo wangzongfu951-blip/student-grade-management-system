@@ -27,6 +27,12 @@ const focusedStudent = ref(null)
 const busy = ref(false)
 const errorMessage = ref('')
 const savedMessage = ref('')
+function undoEdits() {
+  if (!busy.value && window.confirm('放弃未暂存的修改，恢复到上次读取或保存的成绩吗？')) {
+    loadSheet(sheet.value)
+    savedMessage.value = '已恢复到本页上次保存或读取的版本。'
+  }
+}
 const conflict = ref(false)
 const latest = ref(null)
 const confirmOpen = ref(false)
@@ -129,6 +135,8 @@ watch(data, result => {
   if (result) {
     loadSheet(result)
     filter.value = 'all'
+    const target = result.rows.find(row => String(row.studentId) === route.query.focus)
+    search.value = target?.studentNo || ''
     savedMessage.value = ''
   }
 })
@@ -288,6 +296,7 @@ function issueLabel(reason) {
       <StatusBadge :label="readonly ? '已确认' : '草稿'" :tone="readonly ? 'green' : 'amber'" />
       <span class="version-tag">版本 v{{ sheet.version }}</span>
       <span v-if="dirty" class="unsaved"><i class="icon i-pencil-simple" aria-hidden="true"></i> {{ changedDraft.size }} 人待保存</span>
+      <button v-if="dirty && !readonly && !conflict" type="button" class="button button--text" :disabled="busy" @click="undoEdits">撤销未保存修改</button>
     </div>
     <div v-if="!readonly && rows.length" class="panel preflight">
       <div><strong>公布前检查</strong><small>按全班检查，筛选不影响结果。按 Enter 向下录入，Shift + Enter 返回。</small></div>
@@ -316,6 +325,7 @@ function issueLabel(reason) {
         <div class="panel-heading section-heading">
           <div><h2>学生名单</h2><p>已录入 {{ entered }} 人 / 共 {{ rows.length }} 人</p></div>
           <input class="roster-query" type="search" v-model="search" placeholder="查姓名或学号" aria-label="查姓名或学号">
+          <button v-if="search" type="button" class="button button--text" @click="search = ''; filter = 'all'">显示全班</button>
           <div class="segmented" role="group" aria-label="录入状态筛选">
             <button v-for="[key, label, count] in filters" :key="key" type="button" :aria-pressed="filter === key" @click="filter = key">{{ label }} {{ count }}</button>
           </div>

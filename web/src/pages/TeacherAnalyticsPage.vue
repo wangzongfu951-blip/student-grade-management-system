@@ -9,7 +9,7 @@ import { downloadCsv } from '../download'
 import { useResource } from '../use-resource'
 
 const route = useRoute()
-const selectedCourse = ref(route.query.courseId?.toString() || '')
+const selectedCourse = ref(/^\d+$/.test(route.query.courseId) ? String(route.query.courseId) : '')
 const search = ref('')
 const classFilter = ref('all')
 const riskFilter = ref('all')
@@ -19,7 +19,7 @@ const courseResource = useResource(() => '/courses')
 const courses = computed(() => courseResource.data.value || [])
 const analyticsResource = useResource(() => selectedCourse.value ? `/courses/${selectedCourse.value}/analytics` : null)
 const analysis = computed(() => analyticsResource.data.value)
-const filters = [['all', '全部'], ['FAILED', '不及格'], ['MISSING', '待录入'], ['passed', '正常']]
+const filters = [['all', '全部'], ['FAILED', '不及格'], ['MISSING', '待录入'], ['passed', '及格'], ['boundary', '55–59 分']]
 const courseOptions = computed(() => courses.value.map(course => ({
   value: String(course.id),
   label: course.name,
@@ -39,9 +39,23 @@ const visibleStudents = computed(() => {
   const query = search.value.trim().toLowerCase()
   return analysis.value.students.filter(student => {
     const matchesClass = classFilter.value === 'all' || String(student.classId) === classFilter.value
-    const matchesRisk = riskFilter.value === 'all' || (riskFilter.value === 'passed' ? student.risk === 'NONE' : student.risk === riskFilter.value)
+    const matchesRisk = riskFilter.value === 'all'
+      || (riskFilter.value === 'passed' && student.risk === 'NONE')
+      || (riskFilter.value === 'boundary' && student.score >= 55 && student.score < 60)
+      || student.risk === riskFilter.value
     return matchesClass && matchesRisk && `${student.name} ${student.studentNo}`.toLowerCase().includes(query)
   })
+})
+const scope = computed(() => {
+  const scores = visibleStudents.value.map(s => s.score).filter(Number.isInteger).sort((a, b) => a - b)
+  const count = scores.length
+  const passed = scores.filter(score => score >= 60).length
+  return {
+    count, missing: visibleStudents.value.length - count,
+    median: count ? (scores[Math.floor((count - 1) / 2)] + scores[Math.floor(count / 2)]) / 2 : '—',
+    pass: count ? (100 * passed / count).toFixed(1) + '%' : '—',
+    boundary: scores.filter(score => score >= 55 && score < 60).length,
+  }
 })
 const scoreRange = computed(() => {
   const scores = (analysis.value?.students || []).map(item => item.score).filter(Number.isInteger)
@@ -52,7 +66,7 @@ watch(() => courseResource.data.value, items => {
   if (!items.length) { selectedCourse.value = ''; return }
   if (!items.some(item => String(item.id) === selectedCourse.value)) selectedCourse.value = String(items[0].id)
 }, { immediate: true })
-watch(() => route.query.courseId, value => { if (value) selectedCourse.value = value.toString() })
+watch(() => route.query.courseId, value => { if (/^\d+$/.test(value)) selectedCourse.value = String(value) })
 watch(selectedCourse, () => { search.value = ''; classFilter.value = 'all'; riskFilter.value = 'all'; notice.value = '' })
 function format(value, suffix = '') { return value == null ? '—' : `${value}${suffix}` }
 function clearFilters() { search.value = ''; classFilter.value = 'all'; riskFilter.value = 'all' }
@@ -73,7 +87,7 @@ async function exportGrades() {
     <div class="page-head-copy"><h1>成绩分析中心</h1><p>从课程、班级到学生逐层定位教学问题。</p></div>
     <div v-if="analysis" class="page-actions">
       <RouterLink class="button button--soft" :to="{ name: 'course', params: { courseId: analysis.courseId } }">课程详情</RouterLink>
-      <button class="button button--dark" type="button" :disabled="exporting" @click="exportGrades"><i class="icon i-floppy-disk"></i>{{ exporting ? '正在导出…' : '导出成绩单' }}</button>
+      <button class="button button--dark" type="button" :disabled="exporting" @click="exportGrades"><i class="icon i-floppy-disk"></i>{{ exporting ? '正在导出…' : '导出整门课程' }}</button>
     </div>
   </div>
 
@@ -119,13 +133,24 @@ async function exportGrades() {
           <GlassSelect v-model="classFilter" :options="classOptions" size="sm" aria-label="按班级筛选" />
           <div class="segmented"><button v-for="[key, label] in filters" :key="key" type="button" :aria-pressed="riskFilter === key" @click="riskFilter = key">{{ label }}</button></div>
         </div>
+        <div class="scope" role="status">
+          <strong>当前筛选 · {{ visibleStudents.length }} 人</strong>
+          <span>已录 {{ scope.count }} 人</span><span>待录 {{ scope.missing }} 人</span>
+          <span>中位数 {{ scope.median }}</span><span>及格率 {{ scope.pass }}</span>
+          <span>55–59 分 {{ scope.boundary }} 人</span>
+          <button class="button button--text" @click="clearFilters">重置筛选</button>
+        </div>
         <div v-if="visibleStudents.length" class="table-wrap"><table>
           <thead><tr><th>学生</th><th>班级</th><th>成绩</th><th>状态</th><th>成绩册</th></tr></thead>
           <tbody><tr v-for="student in visibleStudents" :key="student.studentId" :class="{ 'invalid-row': student.risk === 'FAILED' }">
             <td><div class="course-table-name"><strong>{{ student.name }}</strong><small class="mono">{{ student.studentNo }}</small></div></td><td>{{ student.className }}</td>
             <td><strong v-if="student.score != null" class="analysis-score mono" :class="{ 'danger-text': student.score < 60 }">{{ student.score }}</strong><span v-else class="muted">—</span></td>
             <td><StatusBadge :label="student.risk === 'FAILED' ? '不及格' : student.risk === 'MISSING' ? '待录入' : student.score >= 90 ? '优秀' : '正常'" :tone="student.risk === 'FAILED' ? 'red' : student.risk === 'MISSING' ? 'amber' : 'green'" /></td>
-            <td>{{ student.sheetStatus === 'CONFIRMED' ? '已确认' : '草稿' }}</td>
+            <td>
+              <RouterLink class="button button--text" :to="{ name: 'grades', params: { courseId: analysis.courseId, classId: student.classId }, query: { focus: student.studentId } }">
+                {{ student.sheetStatus === 'CONFIRMED' ? '查看已确认' : '进入草稿' }} →
+              </RouterLink>
+            </td>
           </tr></tbody>
         </table></div>
         <div v-else class="problem-panel"><p>没有符合条件的学生。</p><button class="button button--soft" type="button" @click="clearFilters">清除筛选</button></div>
@@ -168,7 +193,10 @@ async function exportGrades() {
 .class-card-numbers small { color: var(--muted); }
 .class-card-numbers strong { font-size: 20px; }
 .class-analysis-card .button { padding-left: 0; }
+.analysis-filterbar, .analysis-filterbar .segmented { flex-wrap: wrap; }
 .analysis-filterbar .segmented { margin: 0; }
+.scope { padding: 10px 16px; display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; background: #e6f2ed; color:#244742; font-size: 13px; }
+.scope button { margin-left: auto; }
 .analysis-score { font-size: 17px; }
 @media (max-width: 1120px) { .analytics-metrics { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 900px) { .analytics-grid { grid-template-columns: 1fr; } }

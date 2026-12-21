@@ -40,7 +40,9 @@ async function signIn(demoAccount) {
 <template>
   <main id="main-content" class="login-layout" tabindex="-1">
     <section class="panel login-panel" aria-labelledby="login-title">
+      <p class="login-kicker">高校成绩管理系统</p>
       <h1 id="login-title">登录</h1>
+      <p class="login-subtitle">教师使用工号，学生使用学号。系统将根据账号进入对应工作台。</p>
       <form novalidate :aria-busy="session.busy" @submit.prevent="signIn()">
         <p v-if="message || session.notice" class="form-alert" role="alert">
           <i class="icon i-info" aria-hidden="true"></i>{{ message || session.notice }}
@@ -86,6 +88,10 @@ async function signIn(demoAccount) {
 </template>
 
 <style scoped>
+.login-kicker { margin-bottom: 8px; color: #275e56; font-size: 13px; font-weight: 650; letter-spacing: .08em; }
+.login-subtitle { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.login-panel input { font-size: 16px; }
+
 .quick-login { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
 .quick-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .quick-head span { font-size: 13px; font-weight: 640; color: var(--ink); }

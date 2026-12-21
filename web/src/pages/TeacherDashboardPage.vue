@@ -11,6 +11,18 @@ const session = useSession()
 const termId = ref('')
 const { data, status, message, reload } = useResource(() => `/teacher/overview${termId.value ? `?termId=${termId.value}` : ''}`)
 const overview = computed(() => data.value)
+const openCourses = computed(() => (overview.value?.courses ?? [])
+  .filter(c => c.total > 0 && c.confirmedClasses < c.totalClasses)
+  .sort((a, b) => b.unentered - a.unentered))
+const nextCourse = computed(() => openCourses.value[0])
+const concreteTask = computed(() => overview.value?.warnings.find(w =>
+  w.courseId === nextCourse.value?.courseId && w.risk === 'MISSING'))
+function gradeRoute(item) {
+  return { name: 'grades', params: { courseId: item.courseId, classId: item.classId }, query: { focus: item.studentId } }
+}
+function courseRoute(course) {
+  return { name: 'grade-entry', query: { courseId: course.courseId, termId: termId.value || undefined } }
+}
 const completion = computed(() => overview.value?.total ? Math.round(overview.value.entered / overview.value.total * 100) : 0)
 const metrics = computed(() => overview.value ? [
   { label: '负责课程', value: overview.value.courseCount, suffix: '门', icon: 'i-book-open' },
@@ -42,6 +54,16 @@ function activity(action) { return actionNames[action] || '完成关键操作' }
 
   <RequestState v-if="status !== 'ready'" :status="status" :message="message" @retry="reload" />
   <template v-else-if="overview">
+    <section v-if="nextCourse" class="panel next-task" aria-label="下一项教学任务">
+      <i class="icon i-note-pencil" aria-hidden="true"></i>
+      <div>
+        <h2>{{ concreteTask ? '继续录入' : '复核待公布成绩' }} · {{ nextCourse.name }}</h2>
+        <p>{{ nextCourse.termName }} · {{ concreteTask ? concreteTask.className + '，本课程还差 ' + nextCourse.unentered + ' 份' : '本课程已填齐，请核对分项与零分原因' }} · 共 {{ openCourses.length }} 门待完成</p>
+      </div>
+      <RouterLink class="button button--dark" :to="concreteTask ? gradeRoute(concreteTask) : courseRoute(nextCourse)">
+        {{ concreteTask ? '定位未录入学生' : '核对成绩册' }} <i class="icon i-arrow-right" aria-hidden="true"></i>
+      </RouterLink>
+    </section>
     <dl class="teacher-metrics">
       <div v-for="metric in metrics" :key="metric.label" class="panel teacher-metric">
         <span class="teacher-metric-icon"><i class="icon" :class="metric.icon"></i></span>
@@ -80,7 +102,10 @@ function activity(action) { return actionNames[action] || '完成关键操作' }
             <td class="mono">{{ format(course.average) }}</td>
             <td class="mono">{{ format(course.passRate, '%') }}</td>
             <td><StatusBadge :label="`${course.confirmedClasses}/${course.totalClasses} 已确认`" :tone="course.totalClasses && course.confirmedClasses === course.totalClasses ? 'green' : 'neutral'" /></td>
-            <td><RouterLink class="button button--text" :to="{ name: 'analytics', query: { courseId: course.courseId } }">分析<i class="icon i-arrow-right"></i></RouterLink></td>
+            <td>
+              <RouterLink v-if="course.total && course.confirmedClasses < course.totalClasses" class="button button--text"
+                          :to="courseRoute(course)">{{ course.unentered ? '录入' : '复核' }}</RouterLink>
+              <RouterLink class="button button--text" :to="{ name: 'analytics', query: { courseId: course.courseId } }">分析<i class="icon i-arrow-right"></i></RouterLink></td>
           </tr></tbody>
         </table>
       </div>
@@ -95,7 +120,7 @@ function activity(action) { return actionNames[action] || '完成关键操作' }
             <span class="attention-icon"><i class="icon" :class="item.risk === 'FAILED' ? 'i-warning-circle' : 'i-note-pencil'"></i></span>
             <span class="attention-copy"><strong>{{ item.name }} · {{ item.courseName }}</strong><small>{{ item.className }} / {{ item.studentNo }}</small></span>
             <StatusBadge :label="item.risk === 'FAILED' ? `${item.score} 分` : '待录入'" :tone="item.risk === 'FAILED' ? 'red' : 'amber'" />
-            <RouterLink :to="{ name: 'analytics', query: { courseId: item.courseId } }" aria-label="查看成绩分析"><i class="icon i-caret-right"></i></RouterLink>
+            <RouterLink :to="gradeRoute(item)" :aria-label="'查看' + item.name + '的成绩记录'"><i class="icon i-caret-right"></i></RouterLink>
           </li>
         </ul>
         <div v-else class="chart-empty"><i class="icon i-check-circle"></i><p>当前没有成绩预警或待录入项目</p></div>
@@ -113,6 +138,12 @@ function activity(action) { return actionNames[action] || '完成关键操作' }
 </template>
 
 <style scoped>
+.next-task { display:flex; flex-wrap:wrap; gap:14px; align-items:center; padding:16px 20px; margin-bottom:var(--gap); }
+.next-task > i { display:grid; place-items:center; width:40px; height:40px; background:#d9ede1; color:#225b48; font-size:20px; border-radius:12px; }
+.next-task > div { flex:1 1 240px; min-width:0; overflow-wrap:anywhere; }
+.next-task h2 { font-size:16px; }
+.next-task p { margin-top:3px; font-size:13px; color:var(--muted); }
+
 .teacher-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
 .teacher-metric { position: relative; padding: 18px 20px; overflow: hidden; }
 .teacher-metric dt { color: var(--muted); font-size: 12px; }
@@ -149,5 +180,5 @@ function activity(action) { return actionNames[action] || '完成关键操作' }
 .teaching-progress :deep(.hero-stats) { gap: 8px 12px; }
 .teaching-progress :deep(.hero-stats dd) { font-size: clamp(17px, 1.45vw, 21px); }
 @media (max-width: 1050px) { .teacher-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .teacher-dashboard-grid, .teacher-bottom-grid { grid-template-columns: 1fr; } }
-@media (max-width: 600px) { .teacher-metrics { gap: 9px; } .teacher-metric { padding: 14px; } .teacher-metric-icon { display: none; } .attention-list .badge { display: none; } }
+@media (max-width: 600px) { .teacher-metrics { gap: 9px; } .teacher-metric { padding: 14px; } .teacher-metric-icon { display: none; } .attention-list li { flex-wrap:wrap; } }
 </style>

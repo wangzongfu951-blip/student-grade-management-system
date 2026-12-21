@@ -1,30 +1,39 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import RequestState from '../components/RequestState.vue'
 import TermSelect from '../components/TermSelect.vue'
 import { useResource } from '../use-resource'
 
-const termId = ref('')
-const selectedCourse = ref('')
+const route = useRoute()
+const termId = ref(/^\d+$/.test(route.query.termId) ? route.query.termId : '')
+const selectedCourse = ref(/^\d+$/.test(route.query.courseId) ? route.query.courseId : '')
+const query = ref('')
+const unfinished = ref(false)
 const { data, status, message, reload } = useResource(() => `/courses${termId.value ? `?termId=${termId.value}` : ''}`)
 const detailResource = useResource(() => selectedCourse.value ? `/courses/${selectedCourse.value}` : null)
 const courses = computed(() => data.value || [])
+const matches = computed(() => courses.value.filter(c =>
+  (!unfinished.value || (!c.allConfirmed && c.studentCount > 0))
+  && (c.name + ' ' + c.code).toLowerCase().includes(query.value.trim().toLowerCase())))
 const detail = computed(() => detailResource.data.value)
 const classes = computed(() => detail.value?.classes || [])
 // 进入页面默认选中第一门课，下方直接显示班级，避免空白。
-watch(courses, list => {
+watch(matches, list => {
+  if (!list.length) { if (status.value === 'ready') selectedCourse.value = ''; return }
   if (list.length && !list.some(course => String(course.id) === selectedCourse.value)) {
     selectedCourse.value = String(list[0].id)
   }
 }, { immediate: true })
 // 切换学期后上一门课可能已不在列表中，统一由上面的 watch 重新选择。
-watch(termId, () => { selectedCourse.value = '' })
+watch(termId, () => { selectedCourse.value = ''; query.value = '' })
 
 function selectCourse(courseId) {
   selectedCourse.value = courseId
 }
 
 function courseState(course) {
+  if (!course.studentCount) return { label: '待加成员', tone: 'is-draft' }
   if (course.allConfirmed) return { label: '已确认', tone: 'is-done' }
   if (course.unentered) return { label: `待录入 ${course.unentered}`, tone: 'is-pending' }
   return { label: '草稿', tone: 'is-draft' }
@@ -50,10 +59,12 @@ function courseState(course) {
     <section class="panel entry-picker">
       <div class="panel-heading section-heading">
         <div><h2>选择授课课程</h2><p>{{ courses.length }} 门课程可录入，点击选中后查看班级</p></div>
-        <span class="badge">{{ selectedCourse ? '已选 1 门' : '未选择' }}</span>
+        <label class="search-field"><input v-model="query" type="search" aria-label="搜索授课课程" placeholder="课程名称或代码"></label>
+        <button class="button button--soft" :aria-pressed="unfinished" @click="unfinished = !unfinished">{{ unfinished ? '查看全部' : '仅待完成' }}</button>
       </div>
-      <ul class="entry-list">
-        <li v-for="course in courses" :key="course.id">
+      <p v-if="!matches.length" class="entry-hint">没有匹配课程。<button class="button button--text" @click="query = ''; unfinished = false">清除筛选</button></p>
+      <ul v-else class="entry-list">
+        <li v-for="course in matches" :key="course.id">
           <button type="button" class="entry-course" :class="{ 'is-active': String(course.id) === selectedCourse }"
                   :aria-pressed="String(course.id) === selectedCourse" @click="selectCourse(String(course.id))">
             <span class="entry-course-head">
@@ -67,7 +78,7 @@ function courseState(course) {
             <span class="entry-course-foot">
               <span>{{ course.studentCount }} 人</span>
               <span v-if="course.unentered" class="danger-text">未录入 {{ course.unentered }}</span>
-              <span v-else class="muted">成绩齐全</span>
+              <span v-else class="muted">{{ course.studentCount ? '成绩齐全' : '暂无学生' }}</span>
             </span>
           </button>
         </li>
@@ -106,6 +117,9 @@ function courseState(course) {
 </template>
 
 <style scoped>
+.entry-picker .section-heading { flex-wrap: wrap; }
+.entry-picker .search-field { max-width: 100%; }
+.entry-picker [aria-pressed="true"].button { color:white; background:#21564d; }
 .entry-flow { display: grid; gap: 14px; }
 .entry-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 10px; padding: 2px 16px 18px; margin: 0; list-style: none; }
 .entry-course { position: relative; display: grid; gap: 4px; width: 100%; padding: 12px 13px 11px 16px; border: 1px solid var(--glass-edge, var(--line)); border-radius: 14px; background: var(--glass-control, #fafbf8); box-shadow: var(--glass-inset, none); text-align: left; color: inherit; transition: background .15s ease, border-color .15s ease, transform .15s ease; }

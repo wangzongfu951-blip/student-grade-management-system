@@ -12,6 +12,12 @@ const session = useSession()
 const router = useRouter()
 const route = useRoute()
 const menuOpen = ref(false)
+function closeMenu(event) {
+  if (event.key === 'Escape' && menuOpen.value) {
+    menuOpen.value = false
+    document.querySelector('.mobile-menu')?.focus()
+  }
+}
 const logoutMessage = ref('')
 const showWorkspace = computed(() => Boolean(session.user) && (route.meta.roles?.includes(session.user.role) || session.user.role === route.meta.role))
 const teacher = computed(() => session.user?.role === 'TEACHER')
@@ -60,10 +66,12 @@ async function afterPageCache(event) {
 }
 
 onMounted(() => {
+  window.addEventListener('keydown', closeMenu)
   window.addEventListener('pagehide', beforePageCache)
   window.addEventListener('pageshow', afterPageCache)
 })
 onBeforeUnmount(() => {
+  window.removeEventListener('keydown', closeMenu)
   window.removeEventListener('pagehide', beforePageCache)
   window.removeEventListener('pageshow', afterPageCache)
 })

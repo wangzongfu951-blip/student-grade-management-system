@@ -12,7 +12,9 @@ function monitor(page) {
   page.on('pageerror', e => errors.push(e.message))
   page.on('response', r => { if (r.status() >= 500) errors.push('HTTP ' + r.status() + ' ' + new URL(r.url()).pathname) })
 }
-function button(page, name) { return page.getByRole('button', { name, exact: true }) }
+function button(page, name) {
+  return page.locator('button').filter({ hasText: new RegExp('^\\s*' + name + '\\s*$') })
+}
 async function login(account, password, width) {
   const page = await browser.newPage({ viewport: { width, height: 900 } })
   monitor(page)
@@ -34,9 +36,13 @@ try {
   await student.getByLabel('数据结构假设成绩').fill('80')
   await student.getByText(/已模拟 1 门/).waitFor()
   await fits(student)
-  const download = student.waitForEvent('download')
-  await button(student, '导出个人成绩单').click()
-  const csv = await (await download).createReadStream()
+  const [response, file] = await Promise.all([
+    student.waitForResponse(r => new URL(r.url()).pathname === '/api/student/grades/export'),
+    student.waitForEvent('download', { timeout: 25000 }),
+    button(student, '导出个人成绩单').click(),
+  ])
+  assert.equal(response.status(), 200)
+  const csv = await file.createReadStream()
   const chunks = []
   for await (const chunk of csv) chunks.push(chunk)
   const transcript = Buffer.concat(chunks).toString('utf8')
@@ -83,7 +89,7 @@ try {
   assert.equal(await second.locator('.score-input').count(), 0)
   console.log('PASS invalid paste, missing row, publication and read-only sheet')
   await student.goto(origin + '#/student/courses')
-  await student.getByRole('button', { name: '查看数据结构的成绩构成' }).click()
+  await student.locator('.student-records').getByRole('button', { name: '查看数据结构的成绩构成' }).click()
   await student.locator('.score-explain summary').click()
   await button(student, '成绩有异议').click()
   await student.getByLabel('异议说明').fill('请核对平时成绩的计算依据')
@@ -100,7 +106,7 @@ try {
   await student.goto(origin + '#/notifications')
   await student.getByText('成绩异议已核查').waitFor()
   await button(student, '成绩异议').click()
-  await button(student, '全部已读').click()
+  await student.locator('.notification-heading button').click()
   await student.getByText('全部通知已标为已读。').waitFor()
   assert.equal(await student.locator('.nav-count').count(), 0)
   await fits(student)

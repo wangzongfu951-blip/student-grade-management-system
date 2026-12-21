@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useUnsaved } from '../use-unsaved'
 import { parts } from '../grade-policy'
 import { useRoute } from 'vue-router'
@@ -55,10 +55,18 @@ const visible = computed(() => {
 const plotted = computed(() => visible.value.filter(hasScore))
 const isSelected = course => String(course.courseId) === activeCourseId.value
 
+function scrollToDetails() {
+  if (window.matchMedia('(max-width: 1000px)').matches) {
+    nextTick(() => document.querySelector('.publication-panel')?.scrollIntoView({ block: 'start' }))
+  }
+}
+
 function selectCourse(course) {
-  if (isSelected(course) || appealPending.value) return
+  if (isSelected(course)) { scrollToDetails(); return }
+  if (appealPending.value) return
   if (appealOpen.value && appealReason.value.trim() && !window.confirm('异议尚未提交，确定切换课程吗？')) return
   activeCourseId.value = String(course.courseId)
+  scrollToDetails()
   appealOpen.value = false
   appealReason.value = ''
   appealNotice.value = ''
@@ -340,6 +348,8 @@ async function submitAppeal() {
 </template>
 
 <style scoped>
+.publication-panel { scroll-margin-top: 74px; }
+.selected-parts > div { min-width: 0; }
 .selected-grade { display: block; }
 .selected-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .selected-title { display: grid; gap: 2px; min-width: 0; }

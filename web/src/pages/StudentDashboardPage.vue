@@ -73,7 +73,7 @@ async function exportTranscript() {
         </div>
       </div>
     </div>
-    <div class="page-actions"><TermSelect v-model="termId" :disabled="exporting" /><RouterLink class="button button--soft" :to="{ name: 'student-courses', query: { termId: termId || undefined } }">课程与成绩</RouterLink><button class="button button--dark" type="button" :disabled="exporting || !published.length" @click="exportTranscript"><i class="icon i-floppy-disk"></i>{{ exporting ? '正在导出…' : '导出个人成绩单' }}</button></div>
+    <div class="page-actions"><TermSelect v-model="termId" :disabled="exporting" /><RouterLink class="button button--soft" :to="{ name: 'student-courses', query: { termId: termId || undefined } }">课程与成绩</RouterLink><button class="button button--dark" type="button" :disabled="exporting || !published.length" @click="exportTranscript"><i class="icon i-floppy-disk" aria-hidden="true"></i>{{ exporting ? '正在导出…' : '导出个人成绩单' }}</button></div>
   </div>
   <p v-if="notice" class="student-notice" role="status">{{ notice }}</p>
   <RequestState v-if="status !== 'ready'" :status="status" :message="message" @retry="reload" />
