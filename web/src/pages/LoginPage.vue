@@ -12,10 +12,10 @@ const reveal = ref(false)
 const message = ref('')
 
 // 演示入口：一键带入演示账号并登录，真实凭据仍由服务端校验。
-const demoAccounts = [
+const demoAccounts = import.meta.env.VITE_DEMO_LOGIN === 'true' ? [
   { role: '教师端', label: '王老师', icon: 'chalkboard-teacher', username: 'T1001', password: '123456' },
   { role: '学生端', label: '张一', icon: 'student', username: '24068240101', password: '240101' },
-]
+] : []
 
 async function signIn(demoAccount) {
   if (session.busy) return
@@ -64,7 +64,7 @@ async function signIn(demoAccount) {
           <i class="icon i-arrow-right" aria-hidden="true"></i>{{ session.busy ? '登录中…' : '登录' }}
         </button>
       </form>
-      <div class="quick-login">
+      <div v-if="demoAccounts.length" class="quick-login">
         <div class="quick-head">
           <span>快捷演示</span>
           <small>选择身份，一键进入对应端</small>
@@ -79,7 +79,7 @@ async function signIn(demoAccount) {
             </span>
           </button>
         </div>
-        <p class="quick-note">演示账号默认密码已内置，正式使用时请通过账号密码登录。</p>
+        <p class="quick-note">演示环境使用样例数据。可在不同浏览器会话分别体验教师与学生。</p>
       </div>
     </section>
   </main>
