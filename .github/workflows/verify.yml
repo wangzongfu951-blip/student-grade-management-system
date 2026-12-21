@@ -42,6 +42,8 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+      - name: Check Spring routes and OpenAPI references
+        run: ruby tests/check-contract.rb
       - name: Run integration and acceptance tests on isolated MySQL
         run: mvn -B -ntp verify
   browser:

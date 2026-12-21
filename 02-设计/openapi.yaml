@@ -1,10 +1,9 @@
 openapi: 3.0.3
 info:
   title: 高校学生成绩管理系统 API
-  version: 1.0.0
+  version: 1.1.0
   description: |
-    24 个端点的机器可读契约。字段名、状态码、错误码以此文件为准；
-    人读版说明见《接口契约.md》，两者不一致时以本文件为准并回报差异。
+    共 41 个操作，包含原始 24 个操作及后续业务扩展。
     身份只从 Cookie `GSMSESSION` 解析，任何请求体/查询参数中的 userId、role、teacherId 一律忽略（BR01）。
 servers:
   - url: http://localhost:8080/api
@@ -268,6 +267,8 @@ paths:
     get:
       tags: [courses]
       operationId: listCourses
+      parameters:
+        - { name: termId, in: query, schema: { type: integer, format: int64, minimum: 1 } }
       summary: 本人课程（含统计摘要）
       x-stories: [S10, S22]
       responses:
@@ -292,6 +293,9 @@ paths:
               type: object
               required: [code, name]
               properties:
+                termId: { type: integer, format: int64, minimum: 1 }
+                category: { type: string, enum: [REQUIRED, ELECTIVE] }
+                credits: { type: number, minimum: 0.5, maximum: 20 }
                 code:
                   type: string
                   pattern: '^[A-Z0-9-]{2,20}$'
@@ -339,6 +343,9 @@ paths:
             schema:
               type: object
               properties:
+                termId: { type: integer, format: int64, minimum: 1 }
+                category: { type: string, enum: [REQUIRED, ELECTIVE] }
+                credits: { type: number, minimum: 0.5, maximum: 20 }
                 code: { type: string, pattern: '^[A-Z0-9-]{2,20}$' }
                 name: { type: string, minLength: 1, maxLength: 128 }
       responses:
@@ -442,7 +449,7 @@ paths:
       x-stories: [S14]
       x-rules: [BR07]
       responses:
-        '204': { description: 已移出，草稿成绩一并移除 }
+        '204': { description: 已移出，有草稿分数的成员须先清空并暂存 }
         '403': { $ref: '#/components/responses/ForbiddenCourse' }
         '409':
           description: 所在班级成绩已确认
@@ -493,8 +500,14 @@ paths:
                   type: array
                   items:
                     type: object
-                    required: [studentId, score]
+                    required: [studentId]
+                    description: 至少提交 score 或一个非空分项。分项优先，零分在确认前须填写原因。
                     properties:
+                      regularScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+                      attendanceScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+                      finalScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+                      otherScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+                      zeroReason: { type: string, nullable: true, enum: [ABSENT, LEAVE, EARLY_LEAVE, OTHER, null] }
                       studentId: { type: integer, format: int64 }
                       score:
                         type: integer
@@ -557,7 +570,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ConfirmResult' }
         '409':
-          description: 未录入/非法/空册/已确认/版本冲突
+          description: 未录入/非法/空册/已确认/版本冲突/零分原因缺失
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -596,6 +609,8 @@ paths:
     get:
       tags: [student-portal]
       operationId: listMyCourses
+      parameters:
+        - { name: termId, in: query, schema: { type: integer, format: int64, minimum: 1 } }
       summary: 学生本人的课程（含公布状态）
       x-stories: [S02, S23]
       x-rules: [BR11]
@@ -627,6 +642,268 @@ paths:
               schema: { $ref: '#/components/schemas/StudentGrade' }
         '403': { $ref: '#/components/responses/ForbiddenRole' }
         '404': { $ref: '#/components/responses/NotFound' }
+
+  /terms:
+    get:
+      operationId: listTerms
+      summary: 学期目录
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Term' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /account:
+    get:
+      operationId: getProfile
+      summary: 本人资料
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProfileView' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /account/password:
+    post:
+      operationId: changePassword
+      summary: 更新本人密码
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string, format: password }
+                newPassword: { type: string, minLength: 6, maxLength: 32, format: password }
+      responses:
+        '200':
+          description: 成功
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+  /notifications:
+    get:
+      operationId: listNotifications
+      summary: 最近 100 条本人通知
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/NotificationView' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /notifications/{notificationId}/read:
+    patch:
+      operationId: readNotification
+      summary: 单条标记已读
+      parameters:
+        - { name: notificationId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '204':
+          description: 成功
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /notifications/read-all:
+    post:
+      operationId: readAllNotifications
+      summary: 全部标记已读
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { type: object, properties: { updated: { type: integer } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /courses/{courseId}/notifications:
+    post:
+      operationId: notifyMembers
+      summary: 任课教师向有效成员发布公告
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, content]
+              properties:
+                title: { type: string, maxLength: 128 }
+                content: { type: string, maxLength: 1000 }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { type: object, properties: { sent: { type: integer } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+  /teacher/overview:
+    get:
+      operationId: teacherOverview
+      summary: 教师总览，含草稿统计
+      parameters:
+        - { name: termId, in: query, schema: { type: integer, format: int64, minimum: 1 } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Overview' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+  /courses/{courseId}/analytics:
+    get:
+      operationId: courseAnalysis
+      summary: 本人课程分班和学生分析
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CourseAnalysis' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /teacher/audit-logs:
+    get:
+      operationId: auditLogs
+      summary: 本人最近 100 条操作记录
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AuditEntry' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /courses/{courseId}/grades/export:
+    get:
+      operationId: exportCourse
+      summary: 整门课程成绩单，含草稿和未录入标记
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            text/csv:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /student/overview:
+    get:
+      operationId: studentOverview
+      summary: 本人学分与已公布成绩统计
+      parameters:
+        - { name: termId, in: query, schema: { type: integer, format: int64, minimum: 1 } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudentOverview' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+  /student/grades/export:
+    get:
+      operationId: exportStudent
+      summary: 导出本人已公布成绩，可限定学期
+      parameters:
+        - { name: termId, in: query, schema: { type: integer, format: int64, minimum: 1 } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            text/csv:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+  /student/appeals:
+    get:
+      operationId: listMyAppeals
+      summary: 本人最近 100 条成绩异议
+      parameters:
+        - { name: courseId, in: query, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AppealView' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+    post:
+      operationId: createAppeal
+      summary: 对已公布成绩发起异议，通知任课教师
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [courseId, reason]
+              properties:
+                courseId: { type: integer, format: int64, minimum: 1 }
+                reason: { type: string, minLength: 5, maxLength: 500 }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AppealView' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '409':
+          description: 不能发起、重复提交、工单已关闭或版本冲突
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /teacher/appeals:
+    get:
+      operationId: listTeacherAppeals
+      summary: 本人课程最近 200 条异议
+      parameters:
+        - { name: courseId, in: query, schema: { type: integer, format: int64 } }
+        - { name: status, in: query, schema: { type: string, enum: [PENDING, PROCESSING, RESOLVED, REJECTED] } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AppealView' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+  /appeals/{appealId}:
+    patch:
+      operationId: handleAppeal
+      summary: 核查工单并通知学生，已公布成绩保持只读
+      parameters:
+        - { name: appealId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [PROCESSING, RESOLVED, REJECTED] }
+                reply: { type: string, maxLength: 500, description: 结案时必填 }
+                expectedRevision: { type: integer, minimum: 0, default: 0, description: 读取工单时的 revision }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AppealView' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '409':
+          description: 不能发起、重复提交、工单已关闭或版本冲突
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
 components:
   securitySchemes:
@@ -710,6 +987,192 @@ components:
           example: { code: COURSE_CODE_DUPLICATE, message: 课程代码已存在, details: [] }
 
   schemas:
+    ProfileView:
+      type: object
+      properties:
+        username: { type: string }
+        displayName: { type: string }
+        role: { type: string }
+
+    NotificationView:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        category: { type: string }
+        title: { type: string }
+        content: { type: string }
+        courseId: { type: integer, format: int64, nullable: true }
+        courseName: { type: string, nullable: true }
+        makeupAt: { type: string, nullable: true }
+        readAt: { type: string, nullable: true }
+        createdAt: { type: string }
+
+    ScoreBucket:
+      type: object
+      properties:
+        label: { type: string }
+        count: { type: integer }
+
+    ClassAnalysis:
+      type: object
+      properties:
+        classId: { type: integer, format: int64 }
+        className: { type: string }
+        sheetStatus: { type: string }
+        total: { type: integer }
+        entered: { type: integer }
+        unentered: { type: integer }
+        failed: { type: integer }
+        average: { type: number, nullable: true }
+        passRate: { type: number, nullable: true }
+
+    StudentAnalysis:
+      type: object
+      properties:
+        studentId: { type: integer, format: int64 }
+        studentNo: { type: string }
+        name: { type: string }
+        classId: { type: integer, format: int64 }
+        className: { type: string }
+        score: { type: integer, nullable: true }
+        sheetStatus: { type: string }
+        risk: { type: string }
+
+    CourseAnalysis:
+      type: object
+      properties:
+        courseId: { type: integer, format: int64 }
+        code: { type: string }
+        name: { type: string }
+        termId: { type: integer, format: int64 }
+        termName: { type: string }
+        credits: { type: number }
+        total: { type: integer }
+        entered: { type: integer }
+        unentered: { type: integer }
+        failed: { type: integer }
+        confirmedClasses: { type: integer }
+        totalClasses: { type: integer }
+        average: { type: number, nullable: true }
+        passRate: { type: number, nullable: true }
+        excellentRate: { type: number, nullable: true }
+        distribution: { type: array, items: { $ref: '#/components/schemas/ScoreBucket' } }
+        classes: { type: array, items: { $ref: '#/components/schemas/ClassAnalysis' } }
+        students: { type: array, items: { $ref: '#/components/schemas/StudentAnalysis' } }
+
+    CourseProgress:
+      type: object
+      properties:
+        courseId: { type: integer, format: int64 }
+        code: { type: string }
+        name: { type: string }
+        termId: { type: integer, format: int64 }
+        termName: { type: string }
+        credits: { type: number }
+        total: { type: integer }
+        entered: { type: integer }
+        unentered: { type: integer }
+        failed: { type: integer }
+        confirmedClasses: { type: integer }
+        totalClasses: { type: integer }
+        average: { type: number, nullable: true }
+        passRate: { type: number, nullable: true }
+
+    Warning:
+      type: object
+      properties:
+        courseId: { type: integer, format: int64 }
+        courseCode: { type: string }
+        courseName: { type: string, nullable: true }
+        classId: { type: integer, format: int64 }
+        className: { type: string }
+        studentId: { type: integer, format: int64 }
+        studentNo: { type: string }
+        name: { type: string }
+        score: { type: integer, nullable: true }
+        risk: { type: string }
+
+    AuditEntry:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        action: { type: string }
+        targetType: { type: string }
+        targetId: { type: integer, format: int64 }
+        createdAt: { type: string }
+
+    Overview:
+      type: object
+      properties:
+        courseCount: { type: integer }
+        studentCount: { type: integer }
+        total: { type: integer }
+        entered: { type: integer }
+        unentered: { type: integer }
+        failed: { type: integer }
+        confirmedCourses: { type: integer }
+        average: { type: number, nullable: true }
+        passRate: { type: number, nullable: true }
+        excellentRate: { type: number, nullable: true }
+        distribution: { type: array, items: { $ref: '#/components/schemas/ScoreBucket' } }
+        courses: { type: array, items: { $ref: '#/components/schemas/CourseProgress' } }
+        warnings: { type: array, items: { $ref: '#/components/schemas/Warning' } }
+        recentActivities: { type: array, items: { $ref: '#/components/schemas/AuditEntry' } }
+
+    Resit:
+      type: object
+      properties:
+        courseId: { type: integer, format: int64 }
+        courseCode: { type: string }
+        courseName: { type: string, nullable: true }
+        termName: { type: string }
+        score: { type: integer, nullable: true }
+        credits: { type: number }
+        makeupAt: { type: string, nullable: true }
+
+    StudentOverview:
+      type: object
+      properties:
+        studentNo: { type: string }
+        className: { type: string }
+        courseCount: { type: integer }
+        publishedCount: { type: integer }
+        registeredCredits: { type: number }
+        attemptedCredits: { type: number }
+        earnedCredits: { type: number }
+        average: { type: number, nullable: true }
+        gpa: { type: number, nullable: true }
+        failedCount: { type: integer }
+        resits: { type: array, items: { $ref: '#/components/schemas/Resit' } }
+
+    AppealView:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        courseId: { type: integer, format: int64 }
+        courseCode: { type: string }
+        courseName: { type: string, nullable: true }
+        termName: { type: string }
+        studentName: { type: string }
+        studentNo: { type: string }
+        score: { type: integer, nullable: true }
+        reason: { type: string }
+        status: { type: string }
+        reply: { type: string, nullable: true }
+        createdAt: { type: string }
+        handledAt: { type: string, nullable: true }
+        revision: { type: integer }
+
+    Term:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        name: { type: string }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        makeupAt: { type: string, nullable: true }
+        current: { type: boolean }
     Error:
       type: object
       required: [code, message]
@@ -807,6 +1270,10 @@ components:
       type: object
       required: [id, code, name, studentCount]
       properties:
+        termId: { type: integer, format: int64, minimum: 1 }
+        category: { type: string, enum: [REQUIRED, ELECTIVE] }
+        credits: { type: number, minimum: 0.5, maximum: 20 }
+        termName: { type: string }
         id: { type: integer, format: int64 }
         code: { type: string }
         name: { type: string }
@@ -837,6 +1304,11 @@ components:
       type: object
       required: [studentId, studentNo, name, groupClassId, groupClassName]
       properties:
+        regularScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        attendanceScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        finalScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        otherScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        zeroReason: { type: string, nullable: true, enum: [ABSENT, LEAVE, EARLY_LEAVE, OTHER, null] }
         studentId: { type: integer, format: int64 }
         studentNo: { type: string }
         name: { type: string }
@@ -870,6 +1342,11 @@ components:
       type: object
       required: [studentId, studentNo, name, score]
       properties:
+        regularScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        attendanceScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        finalScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        otherScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        zeroReason: { type: string, nullable: true, enum: [ABSENT, LEAVE, EARLY_LEAVE, OTHER, null] }
         studentId: { type: integer, format: int64 }
         studentNo: { type: string }
         name: { type: string }
@@ -947,6 +1424,18 @@ components:
       type: object
       required: [courseId, code, name, published, score]
       properties:
+        termId: { type: integer, format: int64, minimum: 1 }
+        category: { type: string, enum: [REQUIRED, ELECTIVE] }
+        credits: { type: number, minimum: 0.5, maximum: 20 }
+        termName: { type: string }
+        regularScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        attendanceScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        finalScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        otherScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        zeroReason: { type: string, nullable: true, enum: [ABSENT, LEAVE, EARLY_LEAVE, OTHER, null] }
+        gradePoint: { type: number, nullable: true }
+        creditEarned: { type: boolean }
+        makeupAt: { type: string, nullable: true }
         courseId: { type: integer, format: int64 }
         code: { type: string }
         name: { type: string }
@@ -961,6 +1450,18 @@ components:
       type: object
       required: [courseId, code, name, published, score]
       properties:
+        termId: { type: integer, format: int64, minimum: 1 }
+        category: { type: string, enum: [REQUIRED, ELECTIVE] }
+        credits: { type: number, minimum: 0.5, maximum: 20 }
+        termName: { type: string }
+        regularScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        attendanceScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        finalScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        otherScore: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        zeroReason: { type: string, nullable: true, enum: [ABSENT, LEAVE, EARLY_LEAVE, OTHER, null] }
+        gradePoint: { type: number, nullable: true }
+        creditEarned: { type: boolean }
+        makeupAt: { type: string, nullable: true }
         courseId: { type: integer, format: int64 }
         code: { type: string }
         name: { type: string }
