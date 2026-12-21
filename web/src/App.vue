@@ -3,6 +3,7 @@ import { ElConfigProvider } from 'element-plus'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { canNavigate } from './use-unsaved'
 import RequestState from './components/RequestState.vue'
 import { homeRoute, useSession } from './session'
 import { useResource } from './use-resource'
@@ -36,6 +37,7 @@ async function refreshSession() {
 }
 
 async function logout() {
+  if (!canNavigate()) return
   logoutMessage.value = ''
   try {
     await session.logout()
@@ -48,11 +50,11 @@ async function logout() {
 
 function beforePageCache() {
   // 在浏览器保存浏览历史快照前先遮住受保护内容。
-  if (route.meta.role) document.body.classList.add('private-page-suspended')
+  if (route.meta.role || route.meta.roles) document.body.classList.add('private-page-suspended')
 }
 
 async function afterPageCache(event) {
-  if (event.persisted && route.meta.role) await refreshSession()
+  if (event.persisted && (route.meta.role || route.meta.roles)) await refreshSession()
   document.body.classList.remove('private-page-suspended')
 }
 

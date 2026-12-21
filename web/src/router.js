@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { homeRoute, useSession } from './session'
+import { canNavigate } from './use-unsaved'
 import LoginPage from './pages/LoginPage.vue'
 
 const routes = [
@@ -25,6 +26,7 @@ const routes = [
 export const router = createRouter({ history: createWebHashHistory(), routes, scrollBehavior: () => ({ top: 0 }) })
 
 router.beforeEach(async to => {
+  if (useSession().status === 'authenticated' && !canNavigate()) return false
   if (!to.meta.role && !to.meta.roles) return true
   // 即使浏览器回到旧的路由，也重新确认身份再加载课程。
   const session = useSession()
